@@ -1,0 +1,145 @@
+// Builds the sidebar, mobile menu and "Get help now" panel on every logged-in page.
+Session.require();
+
+const ICON_PATHS = {
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  talk: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  mood: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+  journal: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/>',
+  history: '<path d="M4 19h16"/><path d="M6 15l4-5 3 3 5-7"/>',
+  planner: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 14l2 2 4-4"/>',
+  breathing: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+  sounds: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  tips: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
+  logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19l7-7"/>',
+  break: '<circle cx="13" cy="4.5" r="1.5"/><path d="M10 21l2-6 3 3v3"/><path d="M8 11l3-3 3 2 3 1"/>',
+  social: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>',
+  study: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/>',
+  sleep: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+};
+
+function icon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ICON_PATHS.leaf}</svg>`;
+}
+
+// Turns a recommendation or plan "activity" into an icon name.
+const ACTIVITY_ICON = { mood: 'mood', breathing: 'breathing', sounds: 'sounds', journal: 'journal', talk: 'talk', planner: 'planner', tips: 'tips', break: 'break', social: 'social', study: 'study', sleep: 'sleep' };
+const ACTIVITY_LINK = { mood: '/mood', breathing: '/breathing', sounds: '/sounds', journal: '/journal', talk: '/talk', planner: '/planner', tips: '/tips', sleep: '/tips#sleep', social: '/tips#support', study: '/planner' };
+
+const NAV = [
+  { section: 'Today' },
+  { href: '/dashboard', label: 'Dashboard', icon: 'home' },
+  { href: '/talk', label: 'Supportive Talk', icon: 'talk' },
+  { section: 'Track' },
+  { href: '/mood', label: 'Mood Check-in', icon: 'mood' },
+  { href: '/journal', label: 'Daily Journal', icon: 'journal' },
+  { href: '/history', label: 'Mood & Stress History', icon: 'history' },
+  { section: 'Study' },
+  { href: '/planner', label: 'Study Planner', icon: 'planner' },
+  { href: '/tips', label: 'Exam & Study Tips', icon: 'tips' },
+  { section: 'Relax' },
+  { href: '/breathing', label: 'Breathing Exercise', icon: 'breathing' },
+  { href: '/sounds', label: 'Relaxation Sounds', icon: 'sounds' },
+];
+
+function renderLayout() {
+  const path = window.location.pathname.replace(/\.html$/, '');
+  const sidebar = $('#sidebar');
+  sidebar.className = 'sidebar';
+  sidebar.innerHTML = `
+    <a class="brand" href="/dashboard"><span class="brand-mark">${icon('leaf')}</span>StudyEase</a>
+    <nav aria-label="Main">
+      ${NAV.map((n) =>
+        n.section
+          ? `<div class="nav-section">${n.section}</div>`
+          : `<a class="nav-link ${path === n.href ? 'active' : ''}" href="${n.href}" ${path === n.href ? 'aria-current="page"' : ''}>${icon(n.icon)}${n.label}</a>`
+      ).join('')}
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="btn help-btn" id="helpBtn" type="button">${icon('help')} Get help now</button>
+      <button class="btn ghost" id="logoutBtn" type="button">${icon('logout')} Log out</button>
+    </div>`;
+
+  const topbar = $('.topbar');
+  if (topbar) {
+    const btn = document.createElement('button');
+    btn.className = 'menu-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Open menu');
+    btn.innerHTML = icon('menu');
+    btn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    topbar.prepend(btn);
+  }
+
+  const footer = document.createElement('footer');
+  footer.className = 'disclaimer';
+  footer.innerHTML = 'StudyEase is a self-care support tool. It does not diagnose or treat mental health conditions and is not a replacement for professional help. If you are in crisis, call the free <strong>1926</strong> National Mental Health Helpline (24/7).';
+  $('.main').appendChild(footer);
+
+  $('#helpBtn').addEventListener('click', showHelp);
+  $('#logoutBtn').addEventListener('click', () => {
+    Session.clear();
+    window.location.href = '/';
+  });
+  document.addEventListener('click', (e) => {
+    if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && !e.target.closest('.menu-btn')) sidebar.classList.remove('open');
+  });
+}
+
+function showHelp() {
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <h2 id="helpTitle">You don't have to go through this alone</h2>
+      <p class="muted">If you're struggling or thinking about hurting yourself, please talk to someone now. These services are free and confidential.</p>
+      ${HELPLINES.map((h) => `
+        <div class="helpline">
+          <div><strong>${escapeHtml(h.name)}</strong><div class="small muted">${escapeHtml(h.note)}</div></div>
+          <a href="tel:${h.number.replace(/\s/g, '')}">${escapeHtml(h.number)}</a>
+        </div>`).join('')}
+      <p class="small muted">You can also speak to your university counselling service or go to the nearest hospital.</p>
+      <button class="btn block" type="button" id="closeHelp">Close</button>
+    </div>`;
+  document.body.appendChild(backdrop);
+  const close = () => backdrop.remove();
+  $('#closeHelp', backdrop).addEventListener('click', close);
+  backdrop.addEventListener('click', (e) => e.target === backdrop && close());
+  document.addEventListener('keydown', function esc(e) {
+    if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); }
+  });
+  $('#closeHelp', backdrop).focus();
+}
+
+// Small card linking to a recommended activity.
+function recCard(rec) {
+  const tag = rec.link ? 'a' : 'div';
+  return `<${tag} class="rec" ${rec.link ? `href="${rec.link}"` : ''}>
+    <span class="rec-icon">${icon(ACTIVITY_ICON[rec.type] || 'leaf')}</span>
+    <div><strong>${escapeHtml(rec.title)}</strong><span>${escapeHtml(rec.reason || '')}</span></div>
+  </${tag}>`;
+}
+
+// Academic Reminders: once per browser session, tell the student about tasks due soon.
+async function checkReminders() {
+  if (sessionStorage.getItem('studyease_reminded')) return;
+  sessionStorage.setItem('studyease_reminded', '1');
+  try {
+    const { reminders } = await api.get('/tasks/reminders');
+    if (!reminders.length) return;
+    const overdue = reminders.filter((r) => r.overdue).length;
+    const text = overdue
+      ? `You have ${overdue} overdue task(s) and ${reminders.length - overdue} due soon.`
+      : `Reminder: ${reminders.length} task(s) due in the next 3 days.`;
+    toast(text);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('StudyEase reminder', { body: reminders.slice(0, 3).map((r) => `${r.title} (${r.when})`).join('\n'), icon: '/favicon.svg' });
+    }
+  } catch { /* reminders are optional */ }
+}
+
+renderLayout();
+checkReminders();

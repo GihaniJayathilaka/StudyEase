@@ -1,0 +1,131 @@
+// Study Planner and Academic Reminders.
+let tasks = [];
+let editingId = null;
+
+const toLocalInput = (d) => {
+  const date = new Date(d);
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 16);
+};
+
+// Default due time: tomorrow at 9 am.
+function defaultDue() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(9, 0, 0, 0);
+  return toLocalInput(d);
+}
+$('#dueDate').value = defaultDue();
+
+function resetForm() {
+  editingId = null;
+  $('#taskForm').reset();
+  $('#dueDate').value = defaultDue();
+  $('#formTitle').textContent = 'Add a task';
+  $('#saveTask').textContent = 'Add task';
+  $('#cancelEdit').classList.add('hidden');
+}
+
+async function loadTasks() {
+  const filter = $('#filter').value;
+  try {
+    ({ tasks } = await api.get(`/tasks${filter === 'all' ? '' : `?status=${filter}`}`));
+    $('#tasks').innerHTML = tasks.map((t) => {
+      const due = dueLabel(t.dueDate);
+      return `
+      <li class="task ${t.done ? 'done' : ''}">
+        <input type="checkbox" data-toggle="${t._id}" ${t.done ? 'checked' : ''} aria-label="Mark ${escapeHtml(t.title)} as done" />
+        <div class="grow">
+          <span class="title">${escapeHtml(t.title)}</span>
+          <div class="small muted">${pretty(t.type)}${t.subject ? ' · ' + escapeHtml(t.subject) : ''} · ${formatDateTime(t.dueDate)}</div>
+        </div>
+        ${t.priority === 'high' ? '<span class="pill danger">High</span>' : ''}
+        ${t.done ? '<span class="pill ok">Done</span>' : `<span class="pill ${due.cls}">${due.text}</span>`}
+        <button class="btn small ghost" data-edit="${t._id}" type="button">Edit</button>
+        <button class="btn small ghost" data-delete="${t._id}" type="button">Delete</button>
+      </li>`;
+    }).join('') || `<li class="empty">${filter === 'done' ? 'Nothing completed yet.' : 'No tasks. Add your exams and assignments to stay on top of them.'}</li>`;
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function loadReminders() {
+  try {
+    const { reminders } = await api.get('/tasks/reminders');
+    const box = $('#reminderBox');
+    if (!reminders.length) return box.classList.add('hidden');
+    box.innerHTML = `<strong>Coming up soon</strong><br>` +
+      reminders.map((r) => `${r.overdue ? '⚠️' : '⏰'} ${escapeHtml(r.title)} <span class="muted">(${r.when})</span>`).join('<br>');
+    box.classList.remove('hidden');
+  } catch { /* reminders are optional */ }
+}
+
+$('#taskForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = {
+    title: $('#title').value.trim(),
+    type: $('#type').value,
+    priority: $('#priority').value,
+    subject: $('#subject').value.trim(),
+    dueDate: new Date($('#dueDate').value).toISOString(),
+  };
+  if (!body.title) return toast('Add a title', 'error');
+  try {
+    if (editingId) await api.put(`/tasks/${editingId}`, body);
+    else await api.post('/tasks', body);
+    toast(editingId ? 'Task updated' : 'Task added');
+    resetForm();
+    loadTasks();
+    loadReminders();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+});
+
+$('#tasks').addEventListener('click', async (e) => {
+  const toggle = e.target.closest('[data-toggle]');
+  const edit = e.target.closest('[data-edit]');
+  const del = e.target.closest('[data-delete]');
+  if (toggle) {
+    await api.put(`/tasks/${toggle.dataset.toggle}`, { done: toggle.checked });
+    if (toggle.checked) toast('Nice work! One less thing to worry about.');
+    loadTasks();
+    loadReminders();
+  } else if (edit) {
+    const t = tasks.find((x) => x._id === edit.dataset.edit);
+    editingId = t._id;
+    $('#title').value = t.title;
+    $('#type').value = t.type;
+    $('#priority').value = t.priority;
+    $('#subject').value = t.subject || '';
+    $('#dueDate').value = toLocalInput(t.dueDate);
+    $('#formTitle').textContent = 'Edit task';
+    $('#saveTask').textContent = 'Save changes';
+    $('#cancelEdit').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (del && confirm('Delete this task?')) {
+    await api.del(`/tasks/${del.dataset.delete}`);
+    loadTasks();
+    loadReminders();
+  }
+});
+
+$('#cancelEdit').addEventListener('click', resetForm);
+$('#filter').addEventListener('change', loadTasks);
+
+// Browser notifications for reminders (shown when StudyEase is opened).
+const notifyBtn = $('#notifyBtn');
+if (!('Notification' in window) || Notification.permission === 'granted') notifyBtn.classList.add('hidden');
+notifyBtn.addEventListener('click', async () => {
+  const result = await Notification.requestPermission();
+  if (result === 'granted') {
+    toast('Reminders turned on');
+    notifyBtn.classList.add('hidden');
+    sessionStorage.removeItem('studyease_reminded');
+    checkReminders();
+  }
+});
+
+loadTasks();
+loadReminders();
