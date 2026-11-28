@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Exam & Study Tips · StudyEase</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="app">
+  <aside id="sidebar"></aside>
+  <main class="main tips">
+    <header class="topbar">
+      <div><h1>Exam &amp; Study Tips</h1><p class="subtitle">Practical ways to study well and keep stress under control.</p></div>
+    </header>
+
+    <section class="card">
+      <div class="card-head"><h2>Quick study stress check</h2><span class="pill calm">Academic Stress Detection</span></div>
+      <form id="checkForm">
+        <label for="checkText">Describe how your studies are going right now</label>
+        <textarea id="checkText" rows="3" maxlength="2000" placeholder="e.g. I have two assignments due Friday and my mid exam on Monday, and I can't concentrate."></textarea>
+        <button class="btn" type="submit" style="margin-top: 0.75rem" id="checkBtn">Check</button>
+      </form>
+      <div id="checkResult" style="margin-top: 1rem"></div>
+    </section>
+
+    <div class="row" style="margin: 1rem 0">
+      <a class="pill" href="#exam">Exam preparation</a><a class="pill" href="#time">Time management</a><a class="pill" href="#study">Study habits</a>
+      <a class="pill" href="#stress">Exam stress</a><a class="pill" href="#sleep">Sleep</a><a class="pill" href="#support">Getting support</a>
+    </div>
+
+    <div class="grid cols-2">
+      <section class="card" id="exam">
+        <h2>Exam preparation</h2>
+        <ul>
+          <li><strong>Start early and spread it out.</strong> Short sessions over several days work better than one long night before.</li>
+          <li><strong>Test yourself.</strong> Past papers, flashcards and explaining topics out loud help you remember far more than re-reading notes.</li>
+          <li><strong>Make a revision plan.</strong> List every topic, mark the ones you find hardest, and give them more time.</li>
+          <li><strong>Mix topics.</strong> Switching between related subjects in one session helps you learn to choose the right method.</li>
+          <li><strong>Practise under exam conditions</strong> at least once: timed, no notes, phone away.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="time">
+        <h2>Time management</h2>
+        <ul>
+          <li><strong>Pomodoro technique:</strong> 25 minutes of focused work, then a 5-minute break. After four rounds, take a longer 20-minute break.</li>
+          <li><strong>Pick three priorities a day.</strong> Finishing three important tasks beats starting ten.</li>
+          <li><strong>Break big tasks down.</strong> "Write report" becomes "find 5 sources", "write introduction", and so on.</li>
+          <li><strong>Work backwards from deadlines.</strong> Put mini-deadlines in the <a href="/planner">Study Planner</a>.</li>
+          <li><strong>Do the hardest task when your energy is highest</strong>, often in the morning.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="study">
+        <h2>Study habits</h2>
+        <ul>
+          <li><strong>Remove distractions.</strong> Put your phone in another room or use focus mode.</li>
+          <li><strong>Review lectures the same day</strong>, even for 15 minutes. It saves hours before exams.</li>
+          <li><strong>Study with others</strong> sometimes. Teaching a friend is one of the best ways to learn.</li>
+          <li><strong>Ask for help early</strong> from lecturers, tutors or classmates when something doesn't make sense.</li>
+          <li><strong>Try a focus sound</strong> from <a href="/sounds?sound=focus">Relaxation Sounds</a> if silence is distracting.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="stress">
+        <h2>Managing exam stress</h2>
+        <ul>
+          <li><strong>Some stress is normal</strong> and can even help you focus. The goal is to keep it manageable.</li>
+          <li><strong>Breathe slowly</strong> when you feel panic rising. Try <a href="/breathing?pattern=478">4-7-8 breathing</a> before you walk into the exam hall.</li>
+          <li><strong>Move your body.</strong> A 10-minute walk lowers tension and clears your head.</li>
+          <li><strong>Avoid comparing</strong> how much you've studied with others right before the exam.</li>
+          <li><strong>Eat regular meals and drink water.</strong> Too much caffeine can make anxiety worse.</li>
+          <li><strong>One exam is not your whole future.</strong> Do your best, then let it go.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="sleep">
+        <h2>Sleep</h2>
+        <ul>
+          <li><strong>Aim for 7 to 9 hours.</strong> Sleep is when your brain stores what you studied.</li>
+          <li><strong>Keep a regular bedtime</strong>, even during exam weeks.</li>
+          <li><strong>Stop screens 30 minutes before bed.</strong> Try <a href="/sounds?sound=rain">rain sounds</a> instead.</li>
+          <li><strong>All-nighters usually backfire.</strong> You remember less and feel worse the next day.</li>
+          <li><strong>Write tomorrow's worries down</strong> in your <a href="/journal">journal</a> so your mind can rest.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="support">
+        <h2>Getting support</h2>
+        <ul>
+          <li><strong>Talk to someone you trust:</strong> a friend, family member, batchmate or mentor.</li>
+          <li><strong>Use your university's student counselling service.</strong> It is free and confidential for students.</li>
+          <li><strong>Speak to your academic advisor</strong> if you're struggling with workload or need an extension.</li>
+          <li><strong>National Mental Health Helpline: <a href="tel:1926">1926</a></strong> (free, 24/7, call or text).</li>
+          <li><strong>CCCline: <a href="tel:1333">1333</a></strong> (free, 24/7). <strong>Sumithrayo:</strong> <a href="tel:0112692909">011 2 692 909</a>.</li>
+          <li>In an emergency, call <a href="tel:1990">1990</a> or go to the nearest hospital.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/tips.js"></script>
+</body>
+</html>

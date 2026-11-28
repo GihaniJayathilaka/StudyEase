@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Relaxation Sounds · StudyEase</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="app">
+  <aside id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h1>Relaxation Sounds</h1><p class="subtitle">Play one sound or mix a few. Use them to relax, sleep or focus while studying.</p></div>
+    </header>
+
+    <section class="grid cols-2" id="soundGrid"></section>
+
+    <section class="card" style="margin-top: 1rem">
+      <div class="card-head"><h2>Sleep timer</h2><span class="pill" id="timerState">Off</span></div>
+      <div class="row">
+        <select id="timer" aria-label="Stop sounds after">
+          <option value="0">No timer</option><option value="15">Stop after 15 minutes</option><option value="30">Stop after 30 minutes</option><option value="60">Stop after 1 hour</option>
+        </select>
+        <button class="btn secondary" type="button" id="stopAll">Stop all sounds</button>
+      </div>
+      <p class="small muted" style="margin-top: 0.75rem">Sounds are generated live in your browser, so they work offline and never repeat exactly.</p>
+    </section>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/sounds.js"></script>
+</body>
+</html>

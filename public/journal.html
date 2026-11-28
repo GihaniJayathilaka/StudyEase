@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Journal · StudyEase</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="app">
+  <aside id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h1>Daily Journal</h1><p class="subtitle">A private place for your thoughts. Entries are encrypted before they are saved.</p></div>
+    </header>
+
+    <div class="grid cols-2">
+      <section class="card">
+        <div class="card-head"><h2 id="editorTitle">New entry</h2><button class="btn small ghost" id="newEntry" type="button">Start new</button></div>
+        <div id="crisisBox" class="banner hidden"></div>
+        <form id="journalForm">
+          <div class="field"><label for="title">Title</label><input id="title" maxlength="120" placeholder="Give it a name (optional)" /></div>
+          <div class="field">
+            <label for="content">What's on your mind?</label>
+            <div class="chips" id="prompts" style="margin-bottom: 0.5rem">
+              <button type="button" class="chip" data-prompt="Today I felt… because…">How I felt today</button>
+              <button type="button" class="chip" data-prompt="Three good things that happened today:&#10;1.&#10;2.&#10;3.">Three good things</button>
+              <button type="button" class="chip" data-prompt="What is worrying me right now:&#10;&#10;One small thing I can do about it:">What's worrying me</button>
+              <button type="button" class="chip" data-prompt="My studies this week:&#10;What went well:&#10;What was hard:&#10;What I'll try next:">Study reflection</button>
+            </div>
+            <textarea id="content" rows="12" maxlength="10000" required></textarea>
+          </div>
+          <div class="row">
+            <button class="btn" type="submit" id="saveBtn">Save entry</button>
+            <button class="btn danger hidden" type="button" id="deleteBtn">Delete</button>
+          </div>
+        </form>
+        <div id="analysis" class="hidden" style="margin-top: 1rem"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Your entries</h2></div>
+        <div class="field"><label for="search" class="sr-only">Search entries</label><input id="search" type="search" placeholder="Search your journal" /></div>
+        <ul class="list" id="entries"><li class="empty">Loading…</li></ul>
+      </section>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/journal.js"></script>
+</body>
+</html>

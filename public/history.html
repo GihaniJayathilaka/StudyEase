@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mood & Stress History · StudyEase</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="app">
+  <aside id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h1>Mood &amp; Stress History</h1><p class="subtitle">See how you've been feeling over time and what affects you most.</p></div>
+      <select id="range" aria-label="Time range" style="margin-left: auto; width: auto">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+    </header>
+
+    <section class="grid cols-4">
+      <div class="card stat"><span class="label">Check-ins</span><span class="value" id="sCheckins">–</span></div>
+      <div class="card stat"><span class="label">Average mood</span><span class="value" id="sMood">–</span><span class="small muted">out of 5</span></div>
+      <div class="card stat"><span class="label">Average stress</span><span class="value" id="sStress">–</span><span class="small muted">out of 10</span></div>
+      <div class="card stat"><span class="label">Study stress signals</span><span class="value" id="sAcademic">–</span></div>
+    </section>
+
+    <section class="card" style="margin-top: 1rem">
+      <div class="card-head"><h2>Mood and stress by day</h2></div>
+      <div style="position: relative; height: 320px"><canvas id="trendChart" aria-label="Line chart of daily mood and stress"></canvas></div>
+      <p class="empty hidden" id="noData">No data for this period yet. Do a mood check-in or write a journal entry to start your history.</p>
+    </section>
+
+    <section class="grid cols-2" style="margin-top: 1rem">
+      <div class="card">
+        <div class="card-head"><h2>What's been affecting you</h2></div>
+        <div style="position: relative; height: 260px"><canvas id="topicChart" aria-label="Bar chart of stress topics"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>How you've felt</h2></div>
+        <ul class="list" id="emotionList"></ul>
+        <p class="small muted" id="insight"></p>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/history.js"></script>
+</body>
+</html>

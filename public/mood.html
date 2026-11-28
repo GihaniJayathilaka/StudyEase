@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mood Check-in · StudyEase</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="app">
+  <aside id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h1>Mood Check-in</h1><p class="subtitle">Take a moment to notice how you feel. There are no wrong answers.</p></div>
+    </header>
+
+    <div class="grid cols-2">
+      <form class="card" id="moodForm">
+        <div class="field">
+          <label>Overall, how do you feel?</label>
+          <div class="mood-scale" id="moodScale"></div>
+        </div>
+        <div class="field">
+          <label>Which word fits best?</label>
+          <div class="chips" id="emotions"></div>
+        </div>
+        <div class="field">
+          <label for="stress">How stressed are you? <span class="pill" id="stressValue">3 / 5</span></label>
+          <input type="range" id="stress" min="1" max="5" value="3" />
+          <div class="row small muted"><span>Relaxed</span><span style="text-align: right">Very stressed</span></div>
+        </div>
+        <div class="field">
+          <label>What's affecting you? <span class="muted">(choose any)</span></label>
+          <div class="chips" id="factors"></div>
+        </div>
+        <div class="field">
+          <label for="note">Anything you want to add? <span class="muted">(private)</span></label>
+          <textarea id="note" maxlength="2000" placeholder="Optional note"></textarea>
+        </div>
+        <button class="btn block" type="submit" id="saveMood">Save check-in</button>
+      </form>
+
+      <div>
+        <div class="card hidden" id="afterSave">
+          <div class="card-head"><h2>Thanks for checking in</h2></div>
+          <p class="muted">Based on how you feel, these might help right now:</p>
+          <div id="recs"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Recent check-ins</h2><a class="btn small secondary" href="/history">See history</a></div>
+          <ul class="list" id="recent"><li class="empty">Loading…</li></ul>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/mood.js"></script>
+</body>
+</html>

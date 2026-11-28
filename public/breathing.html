@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Breathing Exercise · StudyEase</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="app">
+  <aside id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h1>Breathing Exercise</h1><p class="subtitle">Slow breathing tells your body it's safe to relax. Follow the circle.</p></div>
+    </header>
+
+    <div class="grid cols-3">
+      <section class="card span-2">
+        <div class="breath-stage">
+          <div class="breath-circle" id="circle"><div><span id="phase">Ready</span><span class="breath-count" id="count"></span></div></div>
+        </div>
+        <p class="small muted" style="text-align: center" id="progress">Choose a pattern and press Start.</p>
+        <div class="row" style="justify-content: center">
+          <button class="btn" type="button" id="startBtn" style="flex: 0 0 auto">Start</button>
+          <button class="btn secondary" type="button" id="stopBtn" style="flex: 0 0 auto" disabled>Stop</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Choose a pattern</h2>
+        <div id="patterns"></div>
+        <div class="field" style="margin-top: 1rem">
+          <label for="rounds">Rounds</label>
+          <select id="rounds"><option value="3">3 rounds</option><option value="5" selected>5 rounds</option><option value="8">8 rounds</option></select>
+        </div>
+        <p class="small muted">If you feel dizzy, stop and breathe normally.</p>
+      </section>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/breathing.js"></script>
+</body>
+</html>

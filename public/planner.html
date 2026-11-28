@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Study Planner · StudyEase</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="app">
+  <aside id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h1>Study Planner</h1><p class="subtitle">Keep exams, assignments and study tasks in one place, with reminders before they're due.</p></div>
+    </header>
+
+    <div id="reminderBox" class="banner hidden"></div>
+
+    <div class="grid cols-2">
+      <form class="card" id="taskForm">
+        <div class="card-head"><h2 id="formTitle">Add a task</h2><button class="btn small ghost hidden" type="button" id="cancelEdit">Cancel edit</button></div>
+        <div class="field"><label for="title">What do you need to do?</label><input id="title" maxlength="120" placeholder="e.g. Revise Chapter 4 for DBMS" required /></div>
+        <div class="row">
+          <div class="field"><label for="type">Type</label>
+            <select id="type"><option value="study">Study task</option><option value="assignment">Assignment</option><option value="exam">Exam</option><option value="other">Other</option></select>
+          </div>
+          <div class="field"><label for="priority">Priority</label>
+            <select id="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="subject">Subject / module</label><input id="subject" maxlength="80" placeholder="Optional" /></div>
+          <div class="field"><label for="dueDate">Due</label><input id="dueDate" type="datetime-local" required /></div>
+        </div>
+        <button class="btn block" type="submit" id="saveTask">Add task</button>
+        <p class="small muted" style="margin-top: 0.75rem">Tip: big tasks feel easier when you split them into steps you can finish in under an hour.</p>
+        <button class="btn small secondary" type="button" id="notifyBtn">Turn on browser reminders</button>
+      </form>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Your tasks</h2>
+          <select id="filter" aria-label="Filter tasks" style="width: auto"><option value="open">To do</option><option value="done">Done</option><option value="all">All</option></select>
+        </div>
+        <ul class="list" id="tasks"><li class="empty">Loading…</li></ul>
+      </section>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/planner.js"></script>
+</body>
+</html>
