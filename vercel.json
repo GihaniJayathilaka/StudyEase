@@ -1,16 +1,28 @@
+
 {
-  "rewrites": [
+  "version": 2,
+  "builds": [
     {
-      "source": "/dashboard",
-      "destination": "/dashboard.html"
+      "src": "api/index.js",
+      "use": "@vercel/node"
     },
     {
-      "source": "/login",
-      "destination": "/login.html"
+      "src": "public/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/index.js"
     },
     {
-      "source": "/register",
-      "destination": "/register.html"
+      "src": "/(.*)",
+      "dest": "/public/$1"
+    },
+    {
+      "src": "/",
+      "dest": "/public/index.html"
     }
   ]
 }
