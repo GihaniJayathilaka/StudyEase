@@ -75,10 +75,97 @@ input.addEventListener('keydown', (e) => {
   }
 });
 
+
+// Clear chat confirmation modal
+function showClearChatModal() {
+  return new Promise((resolve) => {
+    let modal = document.getElementById('clearChatModal');
+
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'clearChatModal';
+      modal.className = 'talk-confirm-overlay';
+
+      modal.innerHTML = `
+        <div class="talk-confirm-box" role="dialog" aria-modal="true" aria-labelledby="clearChatTitle">
+          <div class="talk-confirm-icon">!</div>
+          <h3 id="clearChatTitle">Clear conversation?</h3>
+          <p>Are you sure you want to delete your entire chat history? This action cannot be undone.</p>
+
+          <div class="talk-confirm-actions">
+            <button type="button" class="talk-cancel-btn" id="cancelClearChat">
+              Keep conversation
+            </button>
+            <button type="button" class="talk-delete-btn" id="confirmClearChat">
+              Yes, clear chat
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+    }
+
+    const cancelBtn = modal.querySelector('#cancelClearChat');
+    const confirmBtn = modal.querySelector('#confirmClearChat');
+
+    modal.classList.add('active');
+
+    const finish = (result) => {
+      modal.classList.remove('active');
+      cancelBtn.removeEventListener('click', onCancel);
+      confirmBtn.removeEventListener('click', onConfirm);
+      modal.removeEventListener('click', onOutside);
+      document.removeEventListener('keydown', onEscape);
+      resolve(result);
+    };
+
+    const onCancel = () => finish(false);
+    const onConfirm = () => finish(true);
+    const onOutside = (e) => {
+      if (e.target === modal) finish(false);
+    };
+    const onEscape = (e) => {
+      if (e.key === 'Escape') finish(false);
+    };
+
+    cancelBtn.addEventListener('click', onCancel);
+    confirmBtn.addEventListener('click', onConfirm);
+    modal.addEventListener('click', onOutside);
+    document.addEventListener('keydown', onEscape);
+  });
+}
+
+// Clear entire conversation
 $('#clearChat').addEventListener('click', async () => {
-  if (!confirm('Delete this whole conversation? This cannot be undone.')) return;
-  await api.del('/ai/chat');
-  loadHistory();
+  const confirmed = await showClearChatModal();
+
+  if (!confirmed) return;
+
+  const clearButton = $('#clearChat');
+  clearButton.disabled = true;
+
+  try {
+    await api.del('/ai/chat');
+
+    await loadHistory();
+
+    if (typeof talkNotify === 'function') {
+      talkNotify('Conversation cleared successfully!', 'success');
+    } else {
+      toast('Conversation cleared successfully!');
+    }
+
+  } catch (err) {
+    if (typeof talkNotify === 'function') {
+      talkNotify(err.message || 'Unable to clear conversation.', 'error');
+    } else {
+      toast(err.message || 'Unable to clear conversation.', 'error');
+    }
+  } finally {
+    clearButton.disabled = false;
+  }
 });
+
 
 loadHistory();

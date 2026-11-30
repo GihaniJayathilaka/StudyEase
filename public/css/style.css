@@ -280,3 +280,503 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
 
 /* Check-in banner: text and button sit on one line and wrap neatly on small screens. */
 #checkinBanner { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+
+
+/* Mood Check-in notifications */
+.mood-alert-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(380px, calc(100vw - 32px));
+}
+
+.mood-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 10px 35px rgba(30, 50, 40, 0.14);
+  border: 1px solid #e8eee9;
+  animation: moodAlertIn 0.3s ease;
+}
+
+.mood-alert-success {
+  border-left: 4px solid #399b70;
+}
+
+.mood-alert-error {
+  border-left: 4px solid #dc6464;
+}
+
+.mood-alert-warning {
+  border-left: 4px solid #dda746;
+}
+
+.mood-alert-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 800;
+  background: #e7f5ed;
+  color: #27865d;
+}
+
+.mood-alert-error .mood-alert-icon {
+  background: #fff0ef;
+  color: #cf5555;
+}
+
+.mood-alert-warning .mood-alert-icon {
+  background: #fff6e5;
+  color: #bd8428;
+}
+
+.mood-alert-message {
+  flex: 1;
+  color: #34443b;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.mood-alert-close {
+  border: 0;
+  background: transparent;
+  color: #87928b;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.mood-alert-hide {
+  opacity: 0;
+  transform: translateX(20px);
+  transition: all 0.25s ease;
+}
+
+/* Delete confirmation */
+.mood-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(25, 40, 32, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.mood-confirm-overlay.active {
+  display: flex;
+  animation: moodFadeIn 0.2s ease;
+}
+
+.mood-confirm-box {
+  width: min(400px, 100%);
+  padding: 30px;
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  animation: moodModalIn 0.25s ease;
+}
+
+.mood-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: #fff1ec;
+  color: #d66b53;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.mood-confirm-box h3 {
+  margin: 0 0 10px;
+  color: #293c31;
+  font-size: 21px;
+}
+
+.mood-confirm-box p {
+  margin: 0;
+  color: #78847c;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mood-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.mood-cancel-btn,
+.mood-delete-btn {
+  min-width: 110px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.mood-cancel-btn {
+  background: #f0f3f0;
+  color: #536158;
+}
+
+.mood-cancel-btn:hover {
+  background: #e4eae5;
+}
+
+.mood-delete-btn {
+  background: #d96859;
+  color: #fff;
+}
+
+.mood-delete-btn:hover {
+  background: #c65345;
+}
+
+.mood-cancel-btn:disabled,
+.mood-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes moodAlertIn {
+  from {
+    opacity: 0;
+    transform: translateX(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes moodFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes moodModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .mood-alert-container {
+    top: 12px;
+    right: 12px;
+  }
+
+  .mood-confirm-box {
+    padding: 24px 18px;
+  }
+}
+
+/* ==========================================
+   STUDYEASE - MOOD PAGE LAYOUT CORRECTION
+========================================== */
+
+/* Main two-column layout */
+.main > .grid.cols-2 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 18px !important;
+}
+
+/* Prevent the mood form from stretching */
+.main > .grid.cols-2 > #moodForm {
+    align-self: start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: none !important;
+}
+
+/* Right column */
+.main > .grid.cols-2 > div {
+    align-self: start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+}
+
+/* Recommendation card */
+#afterSave {
+    height: auto !important;
+    min-height: 0 !important;
+    flex: none !important;
+}
+
+/* Recent check-ins card */
+.main > .grid.cols-2 > div > .card {
+    height: auto !important;
+    min-height: 0 !important;
+    flex: none !important;
+}
+
+/* Scroll only inside the recent check-ins list */
+#recent {
+    display: block !important;
+    max-height: 420px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-right: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #b9cec7 transparent;
+}
+
+/* Keep each record readable */
+#recent > li {
+    height: auto !important;
+    min-height: 0 !important;
+    align-items: flex-start;
+}
+
+/* Prevent long notes from expanding horizontally */
+#recent .grow {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Scrollbar design */
+#recent::-webkit-scrollbar {
+    width: 6px;
+}
+
+#recent::-webkit-scrollbar-thumb {
+    background: #b9cec7;
+    border-radius: 10px;
+}
+
+#recent::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Tablet and mobile */
+@media (max-width: 850px) {
+    .main > .grid.cols-2 {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .main > .grid.cols-2 > #moodForm,
+    .main > .grid.cols-2 > div {
+        width: 100%;
+    }
+
+    #recent {
+        max-height: 350px !important;
+    }
+}
+
+/* =====================================
+   DAILY JOURNAL DELETE CONFIRMATION
+===================================== */
+
+.journal-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(25, 40, 32, 0.48);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.journal-confirm-overlay.active {
+  display: flex;
+  animation: journalFadeIn 0.2s ease;
+}
+
+.journal-confirm-box {
+  width: 100%;
+  max-width: 410px;
+  padding: 30px;
+  border: 1px solid #e8eee9;
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  animation: journalModalIn 0.25s ease;
+}
+
+.journal-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 17px;
+  border-radius: 17px;
+  background: #fff0ed;
+  color: #d96859;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.journal-confirm-box h3 {
+  margin: 0 0 10px;
+  color: #293c31;
+  font-family: 'Fraunces', serif;
+  font-size: 23px;
+}
+
+.journal-confirm-box p {
+  margin: 0;
+  color: #78847c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.journal-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.journal-cancel-btn,
+.journal-delete-btn {
+  min-height: 44px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.journal-cancel-btn {
+  background: #f0f3f0;
+  color: #536158;
+}
+
+.journal-cancel-btn:hover {
+  background: #e4eae5;
+}
+
+.journal-delete-btn {
+  background: #d96859;
+  color: #fff;
+}
+
+.journal-delete-btn:hover {
+  background: #c65345;
+}
+
+.journal-cancel-btn:focus-visible,
+.journal-delete-btn:focus-visible {
+  outline: 3px solid rgba(57, 155, 112, 0.3);
+  outline-offset: 3px;
+}
+
+@keyframes journalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes journalModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .journal-confirm-box {
+    padding: 25px 18px;
+  }
+
+  .journal-confirm-actions {
+    flex-direction: column-reverse;
+  }
+
+  .journal-cancel-btn,
+  .journal-delete-btn {
+    width: 100%;
+  }
+}
+
+/* =====================================
+   DAILY JOURNAL - YOUR ENTRIES SCROLLBAR
+===================================== */
+
+/* Scrollable journal entries list */
+#entries {
+    max-height: 480px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 10px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #b9cec7 transparent;
+}
+
+/* Keep individual entries properly spaced */
+#entries > li {
+    padding: 14px 10px;
+    overflow-wrap: anywhere;
+}
+
+/* Custom scrollbar for Chrome, Edge and Safari */
+#entries::-webkit-scrollbar {
+    width: 6px;
+}
+
+#entries::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#entries::-webkit-scrollbar-thumb {
+    background: #b9cec7;
+    border-radius: 10px;
+}
+
+#entries::-webkit-scrollbar-thumb:hover {
+    background: #8eaaa0;
+}
+
+/* Responsive height */
+@media (max-width: 768px) {
+    #entries {
+        max-height: 380px;
+    }
+}
+

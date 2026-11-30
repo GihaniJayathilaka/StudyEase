@@ -1,0 +1,275 @@
+
+/* Clear Chat Confirmation Modal */
+
+.talk-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(25, 40, 32, 0.45);
+  backdrop-filter: blur(5px);
+}
+
+.talk-confirm-overlay.active {
+  display: flex;
+  animation: talkFadeIn 0.2s ease;
+}
+
+.talk-confirm-box {
+  width: min(420px, 100%);
+  padding: 30px;
+  border-radius: 22px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  animation: talkModalIn 0.25s ease;
+}
+
+.talk-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 17px;
+  border-radius: 50%;
+  background: #fff0ed;
+  color: #d66b59;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.talk-confirm-box h3 {
+  margin: 0 0 10px;
+  color: #293c31;
+  font-size: 21px;
+}
+
+.talk-confirm-box p {
+  margin: 0;
+  color: #78847c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.talk-confirm-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.talk-cancel-btn,
+.talk-delete-btn {
+  padding: 12px 17px;
+  border: none;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.talk-cancel-btn {
+  background: #f0f3f0;
+  color: #536158;
+}
+
+.talk-cancel-btn:hover {
+  background: #e4eae5;
+}
+
+.talk-delete-btn {
+  background: #d96859;
+  color: #fff;
+}
+
+.talk-delete-btn:hover {
+  background: #c65345;
+}
+
+.talk-delete-btn:disabled,
+.talk-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes talkFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes talkModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .talk-confirm-box {
+    padding: 24px 18px;
+  }
+
+  .talk-confirm-actions {
+    flex-direction: column-reverse;
+  }
+
+  .talk-cancel-btn,
+  .talk-delete-btn {
+    width: 100%;
+  }
+}
+
+
+/* ========================================
+   CLEAR CHAT CONFIRMATION ALERT
+======================================== */
+
+#clearChatModal.talk-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 35, 27, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+#clearChatModal.talk-confirm-overlay.active {
+  display: flex;
+  animation: clearOverlayIn 0.2s ease forwards;
+}
+
+#clearChatModal .talk-confirm-box {
+  width: 100%;
+  max-width: 410px;
+  padding: 32px 28px;
+  border: 1px solid #e8eee9;
+  border-radius: 22px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 24px 70px rgba(20, 35, 27, 0.2);
+  animation: clearModalIn 0.25s ease forwards;
+}
+
+#clearChatModal .talk-confirm-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  border-radius: 18px;
+  background: #fff0ed;
+  color: #d66b59;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+#clearChatModal .talk-confirm-box h3 {
+  margin: 0 0 10px;
+  color: #293c31;
+  font-family: 'Fraunces', serif;
+  font-size: 25px;
+  font-weight: 600;
+}
+
+#clearChatModal .talk-confirm-box p {
+  margin: 0;
+  color: #7b8980;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+#clearChatModal .talk-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+#clearChatModal .talk-cancel-btn,
+#clearChatModal .talk-delete-btn {
+  min-height: 44px;
+  padding: 11px 17px;
+  border: none;
+  border-radius: 11px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#clearChatModal .talk-cancel-btn {
+  background: #f0f4f0;
+  color: #526258;
+}
+
+#clearChatModal .talk-cancel-btn:hover {
+  background: #e5ebe6;
+  transform: translateY(-1px);
+}
+
+#clearChatModal .talk-delete-btn {
+  background: #d96859;
+  color: #ffffff;
+}
+
+#clearChatModal .talk-delete-btn:hover {
+  background: #c65345;
+  transform: translateY(-1px);
+}
+
+#clearChatModal button:focus-visible {
+  outline: 3px solid rgba(57, 155, 112, 0.35);
+  outline-offset: 3px;
+}
+
+#clearChatModal .talk-cancel-btn:disabled,
+#clearChatModal .talk-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes clearOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes clearModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  #clearChatModal .talk-confirm-box {
+    padding: 27px 20px;
+  }
+
+  #clearChatModal .talk-confirm-actions {
+    flex-direction: column-reverse;
+  }
+
+  #clearChatModal .talk-cancel-btn,
+  #clearChatModal .talk-delete-btn {
+    width: 100%;
+  }
+}
