@@ -41,7 +41,7 @@ async function loadTasks() {
         </div>
         ${t.priority === 'high' ? '<span class="pill danger">High</span>' : ''}
         ${t.done ? '<span class="pill ok">Done</span>' : `<span class="pill ${due.cls}">${due.text}</span>`}
-        <button class="btn small ghost" data-edit="${t._id}" type="button">Edit</button>
+        ${t.done ? '' : `<button class="btn small ghost" data-edit="${t._id}" type="button">Edit</button>`}
         <button class="btn small ghost" data-delete="${t._id}" type="button">Delete</button>
       </li>`;
     }).join('') || `<li class="empty">${filter === 'done' ? 'Nothing completed yet.' : 'No tasks. Add your exams and assignments to stay on top of them.'}</li>`;
@@ -63,14 +63,26 @@ async function loadReminders() {
 
 $('#taskForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+
+  const title = $('#title').value.trim();
+  const due = new Date($('#dueDate').value);
+
+  if (!title) {
+    $('#title').focus();
+    return toast('Please add what you need to do before saving the task.', 'warning');
+  }
+  if (!$('#dueDate').value || Number.isNaN(due.getTime())) {
+    $('#dueDate').focus();
+    return toast('Please choose a due date and time for this task.', 'warning');
+  }
+
   const body = {
-    title: $('#title').value.trim(),
+    title,
     type: $('#type').value,
     priority: $('#priority').value,
     subject: $('#subject').value.trim(),
-    dueDate: new Date($('#dueDate').value).toISOString(),
+    dueDate: due.toISOString(),
   };
-  if (!body.title) return toast('Please add a title for your task.', 'warning');
 
   const wasEditing = Boolean(editingId);
   const saveButton = $('#saveTask');
@@ -100,6 +112,8 @@ $('#tasks').addEventListener('click', async (e) => {
     try {
       await api.put(`/tasks/${toggle.dataset.toggle}`, { done: toggle.checked });
       toast(toggle.checked ? 'Nice work! One less thing to worry about.' : 'Task moved back to your to-do list.');
+      // A finished task can't be edited, so close the form if it was open for this task.
+      if (toggle.checked && editingId === toggle.dataset.toggle) resetForm();
     } catch (err) {
       toast(err.message || 'Unable to update this task. Please try again.', 'error');
     }
@@ -107,6 +121,8 @@ $('#tasks').addEventListener('click', async (e) => {
     loadReminders();
   } else if (edit) {
     const t = tasks.find((x) => x._id === edit.dataset.edit);
+    if (!t) return;
+    if (t.done) return toast('Completed tasks can’t be edited. Untick it first to make changes.', 'warning');
     editingId = t._id;
     $('#title').value = t.title;
     $('#type').value = t.type;

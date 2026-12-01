@@ -10,7 +10,11 @@ const ADVICE = {
 $('#checkForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = $('#checkText').value.trim();
-  if (!text) return toast('Write a sentence or two first', 'warning');
+  if (!text) {
+    $('#checkText').value = '';
+    $('#checkText').focus();
+    return toast('Please write a sentence or two about how your studies feel before checking.', 'warning');
+  }
 
   $('#checkBtn').disabled = true;
   try {
@@ -27,7 +31,7 @@ $('#checkForm').addEventListener('submit', async (e) => {
       ${level >= 6 ? '<p class="small">Before you start, try two minutes of <a href="/breathing">breathing</a> to settle your mind.</p>' : ''}
       <p class="small muted">${a.source === 'ai' ? 'Analysed by AI.' : 'Analysed with built-in keyword rules.'} This is a self-care guide, not a diagnosis.</p>`;
   } catch (err) {
-    toast(err.message, 'error');
+    toast(err.message || 'Unable to check your stress right now. Please try again.', 'error');
   } finally {
     $('#checkBtn').disabled = false;
   }
