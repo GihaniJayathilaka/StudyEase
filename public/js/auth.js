@@ -2,19 +2,48 @@
 if (Session.token) window.location.replace('/dashboard');
 
 const form = $('#authForm');
-const errorBox = $('#formError');
 const mode = form.dataset.mode;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Returns the first problem with the form as [field, message], or null when it is valid.
+function findProblem(data) {
+  if (mode === 'register' && !data.name?.trim()) {
+    return ['#name', 'Please enter your name.'];
+  }
+  if (!data.email?.trim()) {
+    return ['#email', 'Please enter your email address.'];
+  }
+  if (!EMAIL_PATTERN.test(data.email.trim())) {
+    return ['#email', 'Please enter a valid email address.'];
+  }
+  if (!data.password) {
+    return ['#password', 'Please enter your password.'];
+  }
+  if (mode === 'register' && data.password.length < 8) {
+    return ['#password', 'Your password must be at least 8 characters long.'];
+  }
+  if (mode === 'register' && !(/[A-Za-z]/.test(data.password) && /\d/.test(data.password))) {
+    return ['#password', 'Your password must contain both letters and numbers.'];
+  }
+  if (mode === 'register' && !$('#agree').checked) {
+    return ['#agree', 'Please confirm you understand what StudyEase is for.'];
+  }
+  return null;
+}
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  errorBox.textContent = '';
-  errorBox.style.color = 'var(--danger)';
 
   const data = Object.fromEntries(new FormData(form));
-  if (mode === 'register' && !$('#agree').checked) {
-    errorBox.textContent = 'Please confirm you understand what StudyEase is for.';
+  const problem = findProblem(data);
+  if (problem) {
+    const [field, message] = problem;
+    $(field).focus();
+    toast(message, 'warning');
     return;
   }
+  data.email = data.email.trim();
+  if (data.name) data.name = data.name.trim();
 
   const button = form.querySelector('button[type="submit"]');
   button.disabled = true;
@@ -23,7 +52,7 @@ form.addEventListener('submit', async (e) => {
     Session.save(token, user);
     window.location.href = '/dashboard';
   } catch (err) {
-    errorBox.textContent = err.message;
+    toast(err.message || 'Something went wrong. Please try again.', 'error');
     button.disabled = false;
   }
 });
