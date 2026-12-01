@@ -190,7 +190,8 @@ $('#journalForm').addEventListener('submit', async (e) => {
   };
 
   if (!body.content.trim()) {
-    return toast('Please write something before saving.', 'warning');
+    $('#content').focus();
+    return toast('Please write something in your journal entry before saving.', 'warning');
   }
 
   const wasEditing = Boolean(editingId);

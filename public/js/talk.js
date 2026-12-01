@@ -46,7 +46,11 @@ async function loadHistory() {
 $('#chatForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = input.value.trim();
-  if (!text) return;
+  if (!text) {
+    input.value = '';
+    input.focus();
+    return toast('Please type a message before sending.', 'warning');
+  }
   input.value = '';
   addMessage('user', text);
   const typing = addMessage('assistant', 'Ease is typing…', { typing: true });
