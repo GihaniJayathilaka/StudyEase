@@ -4,87 +4,6 @@
 let editingId = null;
 
 // ========================================
-// CUSTOM DELETE CONFIRMATION MODAL
-// ========================================
-
-function confirmJournalDelete() {
-  return new Promise((resolve) => {
-    let modal = document.getElementById('journalDeleteModal');
-
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'journalDeleteModal';
-      modal.className = 'journal-confirm-overlay';
-
-      modal.innerHTML = `
-        <div class="journal-confirm-box"
-             role="dialog"
-             aria-modal="true"
-             aria-labelledby="journalDeleteTitle">
-
-          <div class="journal-confirm-icon">!</div>
-
-          <h3 id="journalDeleteTitle">Delete journal entry?</h3>
-
-          <p>
-            Are you sure you want to delete this journal entry?
-            This action cannot be undone.
-          </p>
-
-          <div class="journal-confirm-actions">
-            <button type="button"
-                    class="journal-cancel-btn"
-                    id="cancelJournalDelete">
-              Cancel
-            </button>
-
-            <button type="button"
-                    class="journal-delete-btn"
-                    id="confirmJournalDelete">
-              Yes, delete
-            </button>
-          </div>
-        </div>
-      `;
-
-      document.body.appendChild(modal);
-    }
-
-    const cancel = modal.querySelector('#cancelJournalDelete');
-    const confirm = modal.querySelector('#confirmJournalDelete');
-
-    modal.classList.add('active');
-
-    const finish = (result) => {
-      modal.classList.remove('active');
-
-      cancel.removeEventListener('click', onCancel);
-      confirm.removeEventListener('click', onConfirm);
-      modal.removeEventListener('click', onOutside);
-      document.removeEventListener('keydown', onEscape);
-
-      resolve(result);
-    };
-
-    const onCancel = () => finish(false);
-    const onConfirm = () => finish(true);
-
-    const onOutside = (e) => {
-      if (e.target === modal) finish(false);
-    };
-
-    const onEscape = (e) => {
-      if (e.key === 'Escape') finish(false);
-    };
-
-    cancel.addEventListener('click', onCancel);
-    confirm.addEventListener('click', onConfirm);
-    modal.addEventListener('click', onOutside);
-    document.addEventListener('keydown', onEscape);
-  });
-}
-
-// ========================================
 // RESET JOURNAL EDITOR
 // ========================================
 
@@ -271,7 +190,7 @@ $('#journalForm').addEventListener('submit', async (e) => {
   };
 
   if (!body.content.trim()) {
-    return toast('Please write something before saving.', 'error');
+    return toast('Please write something before saving.', 'warning');
   }
 
   const wasEditing = Boolean(editingId);
@@ -328,7 +247,11 @@ $('#journalForm').addEventListener('submit', async (e) => {
 $('#deleteBtn').addEventListener('click', async () => {
   if (!editingId) return;
 
-  const confirmed = await confirmJournalDelete();
+  const confirmed = await confirmDialog({
+    title: 'Delete journal entry?',
+    message: 'Are you sure you want to delete this journal entry? This action cannot be undone.',
+    confirmText: 'Yes, delete',
+  });
 
   if (!confirmed) return;
 

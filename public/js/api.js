@@ -56,14 +56,107 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
-function toast(message, type = 'info') {
-  $('.toast')?.remove();
-  const el = document.createElement('div');
-  el.className = `toast ${type === 'error' ? 'error' : ''}`;
-  el.setAttribute('role', 'status');
-  el.textContent = message;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 3200);
+// Alert card shown in the top-right corner. type: 'success' | 'error' | 'warning' | 'info'.
+const ALERT_ICONS = { success: '✓', error: '!', warning: '!', info: 'i' };
+
+function toast(message, type = 'success') {
+  if (!ALERT_ICONS[type]) type = 'success';
+
+  let container = document.getElementById('appAlerts');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'appAlerts';
+    container.className = 'app-alert-container';
+    container.setAttribute('aria-live', 'polite');
+    document.body.appendChild(container);
+  }
+
+  const alert = document.createElement('div');
+  alert.className = `app-alert app-alert-${type}`;
+  alert.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+  const icon = document.createElement('span');
+  icon.className = 'app-alert-icon';
+  icon.textContent = ALERT_ICONS[type];
+
+  const text = document.createElement('span');
+  text.className = 'app-alert-message';
+  text.textContent = message;
+
+  const close = document.createElement('button');
+  close.className = 'app-alert-close';
+  close.type = 'button';
+  close.textContent = '×';
+  close.setAttribute('aria-label', 'Close notification');
+
+  alert.append(icon, text, close);
+  container.appendChild(alert);
+
+  // Keep at most three alerts on screen.
+  while (container.children.length > 3) container.firstElementChild.remove();
+
+  let removed = false;
+  const removeAlert = () => {
+    if (removed) return;
+    removed = true;
+    alert.classList.add('app-alert-hide');
+    setTimeout(() => alert.remove(), 250);
+  };
+
+  close.addEventListener('click', removeAlert);
+  setTimeout(removeAlert, 3500);
+}
+
+// Styled confirmation dialog. Resolves true when the user confirms, false otherwise.
+function confirmDialog({
+  title = 'Are you sure?',
+  message = 'This action cannot be undone.',
+  confirmText = 'Delete',
+  cancelText = 'Cancel',
+  icon = '!',
+  danger = true,
+} = {}) {
+  return new Promise((resolve) => {
+    const previousFocus = document.activeElement;
+    const overlay = document.createElement('div');
+    overlay.className = 'app-confirm-overlay active';
+    overlay.innerHTML = `
+      <div class="app-confirm-box" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmText">
+        <div class="app-confirm-icon ${danger ? '' : 'neutral'}">${escapeHtml(icon)}</div>
+        <h3 id="appConfirmTitle">${escapeHtml(title)}</h3>
+        <p id="appConfirmText">${escapeHtml(message)}</p>
+        <div class="app-confirm-actions">
+          <button type="button" class="app-cancel-btn">${escapeHtml(cancelText)}</button>
+          <button type="button" class="app-confirm-btn ${danger ? '' : 'neutral'}">${escapeHtml(confirmText)}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+
+    const cancelBtn = $('.app-cancel-btn', overlay);
+    const confirmBtn = $('.app-confirm-btn', overlay);
+
+    const finish = (result) => {
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+      previousFocus?.focus?.();
+      resolve(result);
+    };
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') finish(false);
+      // Keep keyboard focus inside the dialog.
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        (document.activeElement === cancelBtn ? confirmBtn : cancelBtn).focus();
+      }
+    };
+
+    cancelBtn.addEventListener('click', () => finish(false));
+    confirmBtn.addEventListener('click', () => finish(true));
+    overlay.addEventListener('click', (e) => e.target === overlay && finish(false));
+    document.addEventListener('keydown', onKey);
+    cancelBtn.focus();
+  });
 }
 
 function formatDate(value, opts = { day: 'numeric', month: 'short', year: 'numeric' }) {

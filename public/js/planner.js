@@ -70,16 +70,25 @@ $('#taskForm').addEventListener('submit', async (e) => {
     subject: $('#subject').value.trim(),
     dueDate: new Date($('#dueDate').value).toISOString(),
   };
-  if (!body.title) return toast('Add a title', 'error');
+  if (!body.title) return toast('Please add a title for your task.', 'warning');
+
+  const wasEditing = Boolean(editingId);
+  const saveButton = $('#saveTask');
+  saveButton.disabled = true;
+  saveButton.textContent = wasEditing ? 'Saving...' : 'Adding...';
+
   try {
-    if (editingId) await api.put(`/tasks/${editingId}`, body);
+    if (wasEditing) await api.put(`/tasks/${editingId}`, body);
     else await api.post('/tasks', body);
-    toast(editingId ? 'Task updated' : 'Task added');
+    toast(wasEditing ? 'Task updated successfully!' : 'Task added successfully!');
     resetForm();
     loadTasks();
     loadReminders();
   } catch (err) {
-    toast(err.message, 'error');
+    toast(err.message || 'Unable to save this task. Please try again.', 'error');
+    saveButton.textContent = wasEditing ? 'Save changes' : 'Add task';
+  } finally {
+    saveButton.disabled = false;
   }
 });
 
@@ -88,8 +97,12 @@ $('#tasks').addEventListener('click', async (e) => {
   const edit = e.target.closest('[data-edit]');
   const del = e.target.closest('[data-delete]');
   if (toggle) {
-    await api.put(`/tasks/${toggle.dataset.toggle}`, { done: toggle.checked });
-    if (toggle.checked) toast('Nice work! One less thing to worry about.');
+    try {
+      await api.put(`/tasks/${toggle.dataset.toggle}`, { done: toggle.checked });
+      toast(toggle.checked ? 'Nice work! One less thing to worry about.' : 'Task moved back to your to-do list.');
+    } catch (err) {
+      toast(err.message || 'Unable to update this task. Please try again.', 'error');
+    }
     loadTasks();
     loadReminders();
   } else if (edit) {
@@ -104,10 +117,28 @@ $('#tasks').addEventListener('click', async (e) => {
     $('#saveTask').textContent = 'Save changes';
     $('#cancelEdit').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  } else if (del && confirm('Delete this task?')) {
-    await api.del(`/tasks/${del.dataset.delete}`);
-    loadTasks();
-    loadReminders();
+  } else if (del) {
+    const task = tasks.find((x) => x._id === del.dataset.delete);
+    const confirmed = await confirmDialog({
+      title: 'Delete task?',
+      message: `Are you sure you want to delete "${task?.title || 'this task'}"? This action cannot be undone.`,
+      confirmText: 'Yes, delete',
+    });
+    if (!confirmed) return;
+
+    del.disabled = true;
+    del.textContent = 'Deleting...';
+    try {
+      await api.del(`/tasks/${del.dataset.delete}`);
+      toast('Task deleted successfully!');
+      if (editingId === del.dataset.delete) resetForm();
+      loadTasks();
+      loadReminders();
+    } catch (err) {
+      toast(err.message || 'Unable to delete this task. Please try again.', 'error');
+      del.disabled = false;
+      del.textContent = 'Delete';
+    }
   }
 });
 
@@ -120,10 +151,12 @@ if (!('Notification' in window) || Notification.permission === 'granted') notify
 notifyBtn.addEventListener('click', async () => {
   const result = await Notification.requestPermission();
   if (result === 'granted') {
-    toast('Reminders turned on');
+    toast('Browser reminders turned on.');
     notifyBtn.classList.add('hidden');
     sessionStorage.removeItem('studyease_reminded');
     checkReminders();
+  } else {
+    toast('Reminders are blocked. You can allow notifications in your browser settings.', 'warning');
   }
 });
 

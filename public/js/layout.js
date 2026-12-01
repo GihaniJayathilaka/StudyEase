@@ -134,7 +134,7 @@ async function checkReminders() {
     const text = overdue
       ? `You have ${overdue} overdue task(s) and ${reminders.length - overdue} due soon.`
       : `Reminder: ${reminders.length} task(s) due in the next 3 days.`;
-    toast(text);
+    toast(text, overdue ? 'warning' : 'info');
     if ('Notification' in window && Notification.permission === 'granted') {
       new Notification('StudyEase reminder', { body: reminders.slice(0, 3).map((r) => `${r.title} (${r.when})`).join('\n'), icon: '/favicon.svg' });
     }

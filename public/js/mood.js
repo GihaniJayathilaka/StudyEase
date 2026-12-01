@@ -4,103 +4,6 @@ const EMOTIONS = ['happy', 'calm', 'okay', 'tired', 'stressed', 'anxious', 'sad'
 const FACTORS = ['exams', 'assignments', 'deadlines', 'study', 'finances', 'relationships', 'family', 'sleep', 'health', 'future'];
 const state = { moodScore: null, emotion: null, factors: new Set() };
 
-// Modern notification system
-function showMoodAlert(message, type = 'success') {
-  let container = document.getElementById('moodAlerts');
-
-  if (!container) {
-    container = document.createElement('div');
-    container.id = 'moodAlerts';
-    container.className = 'mood-alert-container';
-    container.setAttribute('aria-live', 'polite');
-    document.body.appendChild(container);
-  }
-
-  const icons = {
-    success: '✓',
-    error: '!',
-    warning: '!'
-  };
-
-  const alert = document.createElement('div');
-  alert.className = `mood-alert mood-alert-${type}`;
-
-  const icon = document.createElement('span');
-  icon.className = 'mood-alert-icon';
-  icon.textContent = icons[type] || '✓';
-
-  const text = document.createElement('span');
-  text.className = 'mood-alert-message';
-  text.textContent = message;
-
-  const close = document.createElement('button');
-  close.className = 'mood-alert-close';
-  close.type = 'button';
-  close.textContent = '×';
-  close.setAttribute('aria-label', 'Close notification');
-
-  alert.append(icon, text, close);
-  container.appendChild(alert);
-
-  const removeAlert = () => {
-    alert.classList.add('mood-alert-hide');
-    setTimeout(() => alert.remove(), 250);
-  };
-
-  close.addEventListener('click', removeAlert);
-  setTimeout(removeAlert, 3500);
-}
-
-// Custom delete confirmation dialog
-function confirmMoodDelete() {
-  return new Promise((resolve) => {
-    let modal = document.getElementById('moodDeleteModal');
-
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'moodDeleteModal';
-      modal.className = 'mood-confirm-overlay';
-
-      modal.innerHTML = `
-        <div class="mood-confirm-box" role="dialog" aria-modal="true" aria-labelledby="moodDeleteTitle">
-          <div class="mood-confirm-icon">?</div>
-          <h3 id="moodDeleteTitle">Delete check-in?</h3>
-          <p>Are you sure you want to delete this mood check-in? This action cannot be undone.</p>
-          <div class="mood-confirm-actions">
-            <button type="button" class="mood-cancel-btn" id="cancelMoodDelete">Cancel</button>
-            <button type="button" class="mood-delete-btn" id="confirmMoodDelete">Delete</button>
-          </div>
-        </div>
-      `;
-
-      document.body.appendChild(modal);
-    }
-
-    const cancel = modal.querySelector('#cancelMoodDelete');
-    const confirm = modal.querySelector('#confirmMoodDelete');
-
-    modal.classList.add('active');
-
-    const finish = (result) => {
-      modal.classList.remove('active');
-      cancel.removeEventListener('click', onCancel);
-      confirm.removeEventListener('click', onConfirm);
-      modal.removeEventListener('click', onOutside);
-      resolve(result);
-    };
-
-    const onCancel = () => finish(false);
-    const onConfirm = () => finish(true);
-    const onOutside = (e) => {
-      if (e.target === modal) finish(false);
-    };
-
-    cancel.addEventListener('click', onCancel);
-    confirm.addEventListener('click', onConfirm);
-    modal.addEventListener('click', onOutside);
-  });
-}
-
 // Generate mood choices
 $('#moodScale').innerHTML = [1, 2, 3, 4, 5]
   .map((n) => `<button type="button" class="choice" data-score="${n}" aria-pressed="false"><span class="face">${MOOD_FACES[n]}</span>${MOOD_WORDS[n]}</button>`)
@@ -162,12 +65,12 @@ $('#moodForm').addEventListener('submit', async (e) => {
   e.preventDefault();
 
   if (!state.moodScore) {
-    showMoodAlert('Please choose how you feel overall.', 'warning');
+    toast('Please choose how you feel overall.', 'warning');
     return;
   }
 
   if (!state.emotion) {
-    showMoodAlert('Please select the word that fits best.', 'warning');
+    toast('Please select the word that fits best.', 'warning');
     return;
   }
 
@@ -184,7 +87,7 @@ $('#moodForm').addEventListener('submit', async (e) => {
       note: $('#note').value.trim(),
     });
 
-    showMoodAlert('Your mood check-in has been saved successfully!', 'success');
+    toast('Your mood check-in has been saved successfully!', 'success');
 
     $('#recs').innerHTML = recommendations.map(recCard).join('');
     $('#afterSave').classList.remove('hidden');
@@ -194,7 +97,7 @@ $('#moodForm').addEventListener('submit', async (e) => {
     await loadRecent();
 
   } catch (err) {
-    showMoodAlert(err.message || 'Unable to save your check-in. Please try again.', 'error');
+    toast(err.message || 'Unable to save your check-in. Please try again.', 'error');
   } finally {
     saveButton.disabled = false;
     saveButton.textContent = 'Save check-in';
@@ -238,7 +141,7 @@ async function loadRecent() {
     `).join('') || '<li class="empty">No check-ins yet. Your first one is above.</li>';
 
   } catch (err) {
-    showMoodAlert(err.message || 'Unable to load recent check-ins.', 'error');
+    toast(err.message || 'Unable to load recent check-ins.', 'error');
   }
 }
 
@@ -249,7 +152,11 @@ $('#recent').addEventListener('click', async (e) => {
 
   if (!id || button.disabled) return;
 
-  const confirmed = await confirmMoodDelete();
+  const confirmed = await confirmDialog({
+    title: 'Delete check-in?',
+    message: 'Are you sure you want to delete this mood check-in? This action cannot be undone.',
+    confirmText: 'Yes, delete',
+  });
   if (!confirmed) return;
 
   button.disabled = true;
@@ -258,11 +165,11 @@ $('#recent').addEventListener('click', async (e) => {
   try {
     await api.del(`/moods/${id}`);
 
-    showMoodAlert('Mood check-in deleted successfully.', 'success');
+    toast('Mood check-in deleted successfully.', 'success');
     await loadRecent();
 
   } catch (err) {
-    showMoodAlert(err.message || 'Unable to delete this check-in. Please try again.', 'error');
+    toast(err.message || 'Unable to delete this check-in. Please try again.', 'error');
     button.disabled = false;
     button.textContent = 'Delete';
   }

@@ -216,13 +216,11 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
 .plan-item:last-child { border-bottom: 0; }
 .plan-time { font-weight: 800; color: var(--accent); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; padding-top: 0.15rem; }
 
-/* ---------- Modal and toast ---------- */
+/* ---------- Modal ---------- */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 20, 22, 0.55); display: grid; place-items: center; padding: 1rem; z-index: 50; }
 .modal { background: var(--surface); border-radius: var(--radius); max-width: 520px; width: 100%; padding: 1.5rem; box-shadow: var(--shadow); max-height: 90vh; overflow-y: auto; }
 .helpline { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
 .helpline a { font-family: var(--font-head); font-size: 1.3rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.toast { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 0.7rem 1.1rem; border-radius: 999px; font-weight: 600; z-index: 60; box-shadow: var(--shadow); }
-.toast.error { background: var(--danger); color: #fff; }
 
 /* ---------- Public pages (landing, login) ---------- */
 .public { max-width: 1080px; margin: 0 auto; padding: 1.25rem; }
@@ -282,8 +280,11 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
 #checkinBanner { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
 
 
-/* Mood Check-in notifications */
-.mood-alert-container {
+/* =====================================
+   SHARED ALERTS (save / update / delete feedback)
+   Used on every page through toast() in api.js
+===================================== */
+.app-alert-container {
   position: fixed;
   top: 24px;
   right: 24px;
@@ -292,9 +293,10 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
   flex-direction: column;
   gap: 12px;
   width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
 }
 
-.mood-alert {
+.app-alert {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -303,22 +305,16 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
   background: #ffffff;
   box-shadow: 0 10px 35px rgba(30, 50, 40, 0.14);
   border: 1px solid #e8eee9;
-  animation: moodAlertIn 0.3s ease;
-}
-
-.mood-alert-success {
   border-left: 4px solid #399b70;
+  animation: appAlertIn 0.3s ease;
+  pointer-events: auto;
 }
 
-.mood-alert-error {
-  border-left: 4px solid #dc6464;
-}
+.app-alert-error { border-left-color: #dc6464; }
+.app-alert-warning { border-left-color: #dda746; }
+.app-alert-info { border-left-color: #4f8fb8; }
 
-.mood-alert-warning {
-  border-left: 4px solid #dda746;
-}
-
-.mood-alert-icon {
+.app-alert-icon {
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -330,17 +326,11 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
   color: #27865d;
 }
 
-.mood-alert-error .mood-alert-icon {
-  background: #fff0ef;
-  color: #cf5555;
-}
+.app-alert-error .app-alert-icon { background: #fff0ef; color: #cf5555; }
+.app-alert-warning .app-alert-icon { background: #fff6e5; color: #bd8428; }
+.app-alert-info .app-alert-icon { background: #e9f3f9; color: #3b7aa3; font-family: Georgia, serif; }
 
-.mood-alert-warning .mood-alert-icon {
-  background: #fff6e5;
-  color: #bd8428;
-}
-
-.mood-alert-message {
+.app-alert-message {
   flex: 1;
   color: #34443b;
   font-size: 14px;
@@ -348,23 +338,27 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
   line-height: 1.5;
 }
 
-.mood-alert-close {
+.app-alert-close {
   border: 0;
   background: transparent;
   color: #87928b;
   font-size: 22px;
+  line-height: 1;
   cursor: pointer;
   padding: 0 4px;
 }
 
-.mood-alert-hide {
+.app-alert-hide {
   opacity: 0;
   transform: translateX(20px);
   transition: all 0.25s ease;
 }
 
-/* Delete confirmation */
-.mood-confirm-overlay {
+/* =====================================
+   SHARED CONFIRMATION DIALOG (delete / clear)
+   Used on every page through confirmDialog() in api.js
+===================================== */
+.app-confirm-overlay {
   position: fixed;
   inset: 0;
   z-index: 10000;
@@ -372,130 +366,111 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(25, 40, 32, 0.42);
-  backdrop-filter: blur(4px);
+  background: rgba(25, 40, 32, 0.45);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
-.mood-confirm-overlay.active {
+.app-confirm-overlay.active {
   display: flex;
-  animation: moodFadeIn 0.2s ease;
+  animation: appFadeIn 0.2s ease;
 }
 
-.mood-confirm-box {
-  width: min(400px, 100%);
+.app-confirm-box {
+  width: min(410px, 100%);
   padding: 30px;
+  border: 1px solid #e8eee9;
   border-radius: 20px;
   background: #fff;
   text-align: center;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
-  animation: moodModalIn 0.25s ease;
+  animation: appModalIn 0.25s ease;
 }
 
-.mood-confirm-icon {
+.app-confirm-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   margin: 0 auto 16px;
   border-radius: 50%;
-  background: #fff1ec;
-  color: #d66b53;
-  font-size: 24px;
+  background: #fff0ed;
+  color: #d96859;
+  font-size: 25px;
   font-weight: 800;
 }
 
-.mood-confirm-box h3 {
+.app-confirm-icon.neutral { background: #e7f5ed; color: #27865d; }
+
+.app-confirm-box h3 {
   margin: 0 0 10px;
   color: #293c31;
-  font-size: 21px;
+  font-family: var(--font-head);
+  font-size: 22px;
 }
 
-.mood-confirm-box p {
+.app-confirm-box p {
   margin: 0;
   color: #78847c;
   font-size: 14px;
   line-height: 1.6;
 }
 
-.mood-confirm-actions {
+.app-confirm-actions {
   display: flex;
   justify-content: center;
   gap: 12px;
   margin-top: 24px;
 }
 
-.mood-cancel-btn,
-.mood-delete-btn {
+.app-cancel-btn,
+.app-confirm-btn {
   min-width: 110px;
+  min-height: 44px;
   padding: 11px 18px;
   border: 0;
   border-radius: 10px;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
   transition: 0.2s ease;
 }
 
-.mood-cancel-btn {
-  background: #f0f3f0;
-  color: #536158;
+.app-cancel-btn { background: #f0f3f0; color: #536158; }
+.app-cancel-btn:hover { background: #e4eae5; }
+.app-confirm-btn { background: #d96859; color: #fff; }
+.app-confirm-btn:hover { background: #c65345; }
+.app-confirm-btn.neutral { background: #399b70; }
+.app-confirm-btn.neutral:hover { background: #2f855f; }
+
+.app-cancel-btn:focus-visible,
+.app-confirm-btn:focus-visible,
+.app-alert-close:focus-visible {
+  outline: 3px solid rgba(57, 155, 112, 0.35);
+  outline-offset: 3px;
 }
 
-.mood-cancel-btn:hover {
-  background: #e4eae5;
+@keyframes appAlertIn {
+  from { opacity: 0; transform: translateX(25px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
-.mood-delete-btn {
-  background: #d96859;
-  color: #fff;
-}
-
-.mood-delete-btn:hover {
-  background: #c65345;
-}
-
-.mood-cancel-btn:disabled,
-.mood-delete-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-@keyframes moodAlertIn {
-  from {
-    opacity: 0;
-    transform: translateX(25px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes moodFadeIn {
+@keyframes appFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-@keyframes moodModalIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+@keyframes appModalIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (max-width: 480px) {
-  .mood-alert-container {
-    top: 12px;
-    right: 12px;
-  }
-
-  .mood-confirm-box {
-    padding: 24px 18px;
-  }
+  .app-alert-container { top: 12px; right: 12px; }
+  .app-confirm-box { padding: 24px 18px; }
+  .app-confirm-actions { flex-direction: column-reverse; }
+  .app-cancel-btn, .app-confirm-btn { width: 100%; }
 }
 
 /* ==========================================
@@ -596,142 +571,6 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
     #recent {
         max-height: 350px !important;
     }
-}
-
-/* =====================================
-   DAILY JOURNAL DELETE CONFIRMATION
-===================================== */
-
-.journal-confirm-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(25, 40, 32, 0.48);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-}
-
-.journal-confirm-overlay.active {
-  display: flex;
-  animation: journalFadeIn 0.2s ease;
-}
-
-.journal-confirm-box {
-  width: 100%;
-  max-width: 410px;
-  padding: 30px;
-  border: 1px solid #e8eee9;
-  border-radius: 20px;
-  background: #fff;
-  text-align: center;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
-  animation: journalModalIn 0.25s ease;
-}
-
-.journal-confirm-icon {
-  display: grid;
-  place-items: center;
-  width: 55px;
-  height: 55px;
-  margin: 0 auto 17px;
-  border-radius: 17px;
-  background: #fff0ed;
-  color: #d96859;
-  font-size: 25px;
-  font-weight: 800;
-}
-
-.journal-confirm-box h3 {
-  margin: 0 0 10px;
-  color: #293c31;
-  font-family: 'Fraunces', serif;
-  font-size: 23px;
-}
-
-.journal-confirm-box p {
-  margin: 0;
-  color: #78847c;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.journal-confirm-actions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 25px;
-}
-
-.journal-cancel-btn,
-.journal-delete-btn {
-  min-height: 44px;
-  padding: 11px 18px;
-  border: none;
-  border-radius: 10px;
-  font-family: 'Nunito Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.journal-cancel-btn {
-  background: #f0f3f0;
-  color: #536158;
-}
-
-.journal-cancel-btn:hover {
-  background: #e4eae5;
-}
-
-.journal-delete-btn {
-  background: #d96859;
-  color: #fff;
-}
-
-.journal-delete-btn:hover {
-  background: #c65345;
-}
-
-.journal-cancel-btn:focus-visible,
-.journal-delete-btn:focus-visible {
-  outline: 3px solid rgba(57, 155, 112, 0.3);
-  outline-offset: 3px;
-}
-
-@keyframes journalFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes journalModalIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@media (max-width: 480px) {
-  .journal-confirm-box {
-    padding: 25px 18px;
-  }
-
-  .journal-confirm-actions {
-    flex-direction: column-reverse;
-  }
-
-  .journal-cancel-btn,
-  .journal-delete-btn {
-    width: 100%;
-  }
 }
 
 /* =====================================

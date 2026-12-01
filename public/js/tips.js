@@ -10,7 +10,7 @@ const ADVICE = {
 $('#checkForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = $('#checkText').value.trim();
-  if (!text) return toast('Write a sentence or two first', 'error');
+  if (!text) return toast('Write a sentence or two first', 'warning');
 
   $('#checkBtn').disabled = true;
   try {

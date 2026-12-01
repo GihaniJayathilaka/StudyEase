@@ -76,69 +76,14 @@ input.addEventListener('keydown', (e) => {
 });
 
 
-// Clear chat confirmation modal
-function showClearChatModal() {
-  return new Promise((resolve) => {
-    let modal = document.getElementById('clearChatModal');
-
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'clearChatModal';
-      modal.className = 'talk-confirm-overlay';
-
-      modal.innerHTML = `
-        <div class="talk-confirm-box" role="dialog" aria-modal="true" aria-labelledby="clearChatTitle">
-          <div class="talk-confirm-icon">!</div>
-          <h3 id="clearChatTitle">Clear conversation?</h3>
-          <p>Are you sure you want to delete your entire chat history? This action cannot be undone.</p>
-
-          <div class="talk-confirm-actions">
-            <button type="button" class="talk-cancel-btn" id="cancelClearChat">
-              Keep conversation
-            </button>
-            <button type="button" class="talk-delete-btn" id="confirmClearChat">
-              Yes, clear chat
-            </button>
-          </div>
-        </div>
-      `;
-
-      document.body.appendChild(modal);
-    }
-
-    const cancelBtn = modal.querySelector('#cancelClearChat');
-    const confirmBtn = modal.querySelector('#confirmClearChat');
-
-    modal.classList.add('active');
-
-    const finish = (result) => {
-      modal.classList.remove('active');
-      cancelBtn.removeEventListener('click', onCancel);
-      confirmBtn.removeEventListener('click', onConfirm);
-      modal.removeEventListener('click', onOutside);
-      document.removeEventListener('keydown', onEscape);
-      resolve(result);
-    };
-
-    const onCancel = () => finish(false);
-    const onConfirm = () => finish(true);
-    const onOutside = (e) => {
-      if (e.target === modal) finish(false);
-    };
-    const onEscape = (e) => {
-      if (e.key === 'Escape') finish(false);
-    };
-
-    cancelBtn.addEventListener('click', onCancel);
-    confirmBtn.addEventListener('click', onConfirm);
-    modal.addEventListener('click', onOutside);
-    document.addEventListener('keydown', onEscape);
-  });
-}
-
 // Clear entire conversation
 $('#clearChat').addEventListener('click', async () => {
-  const confirmed = await showClearChatModal();
+  const confirmed = await confirmDialog({
+    title: 'Clear conversation?',
+    message: 'Are you sure you want to delete your entire chat history? This action cannot be undone.',
+    confirmText: 'Yes, clear chat',
+    cancelText: 'Keep conversation',
+  });
 
   if (!confirmed) return;
 
@@ -150,18 +95,10 @@ $('#clearChat').addEventListener('click', async () => {
 
     await loadHistory();
 
-    if (typeof talkNotify === 'function') {
-      talkNotify('Conversation cleared successfully!', 'success');
-    } else {
-      toast('Conversation cleared successfully!');
-    }
+    toast('Conversation cleared successfully!');
 
   } catch (err) {
-    if (typeof talkNotify === 'function') {
-      talkNotify(err.message || 'Unable to clear conversation.', 'error');
-    } else {
-      toast(err.message || 'Unable to clear conversation.', 'error');
-    }
+    toast(err.message || 'Unable to clear conversation.', 'error');
   } finally {
     clearButton.disabled = false;
   }
