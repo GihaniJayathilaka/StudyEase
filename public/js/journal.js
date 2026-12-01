@@ -208,22 +208,19 @@ $('#journalForm').addEventListener('submit', async (e) => {
       res = await api.put(`/journals/${editingId}`, body);
 
       toast('Journal entry updated successfully!');
-
-      // Keep the entry open in edit mode
-      showAnalysis(res.journal.analysis);
-
-      if (res.crisis) {
-        showCrisis(res.helplines);
-      }
-
     } else {
       // Create a new journal entry
       res = await api.post('/journals', body);
 
       toast('New journal entry saved successfully!');
+    }
 
-      // Clear the form and return to New entry mode
-      resetEditor();
+    // Clear the form and return to New entry mode
+    resetEditor();
+
+    // Keep crisis support visible even after the form is cleared.
+    if (res.crisis) {
+      showCrisis(res.helplines);
     }
 
     await loadEntries();
