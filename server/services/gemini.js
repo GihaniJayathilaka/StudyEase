@@ -3,7 +3,16 @@
 const { GoogleGenAI, Type } = require('@google/genai');
 
 const MODEL = () => process.env.GEMINI_MODEL || 'gemini-flash-latest';
-const TIMEOUT_MS = 20000;
+// Backup models tried when the main one is overloaded (comma separated). Set to "none" to disable.
+const FALLBACK_MODELS = () => {
+  const raw = process.env.GEMINI_FALLBACK_MODELS ?? 'gemini-flash-lite-latest';
+  if (raw.trim().toLowerCase() === 'none') return [];
+  return raw.split(',').map((m) => m.trim()).filter(Boolean);
+};
+const TIMEOUT_MS = 20000; // total time budget for one call, including retries
+const RETRY_DELAYS_MS = [700, 1500]; // waits between attempts on the same model
+// Errors that are usually temporary (overloaded, rate limited, server hiccup, timeout).
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 let client = null;
 
 function isEnabled() {
@@ -19,16 +28,74 @@ function getClient() {
   return client;
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Reads the HTTP status from a Gemini SDK error (or from its JSON message).
+function errorStatus(err) {
+  if (err?.isTimeout) return 504;
+  const status = Number(err?.status ?? err?.code);
+  if (status) return status;
+  const match = String(err?.message || '').match(/"code"\s*:\s*(\d{3})/);
+  return match ? Number(match[1]) : null;
+}
+
+// Short, readable reason for the server log instead of the full JSON error.
+function errorReason(err) {
+  const status = errorStatus(err);
+  if (err?.isTimeout) return 'timed out';
+  if (status === 503) return '503 model overloaded';
+  if (status === 429) return '429 rate limit / quota reached';
+  return status ? `${status} ${err.message}` : err?.message || 'unknown error';
+}
+
+async function attempt(model, request, msLeft) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error('Gemini timeout'), { isTimeout: true })), msLeft);
+  });
+  try {
+    const response = await Promise.race([getClient().models.generateContent({ model, ...request }), timeout]);
+    return response.text || null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Tries the main model, retrying temporary errors, then each backup model.
+// Returns null if everything fails, so callers use the rule-based fallback.
 async function call(request) {
   if (!isEnabled()) return null;
-  try {
-    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Gemini timeout')), TIMEOUT_MS));
-    const response = await Promise.race([getClient().models.generateContent({ model: MODEL(), ...request }), timeout]);
-    return response.text || null;
-  } catch (err) {
-    console.warn('Gemini call failed, using fallback:', err.message);
-    return null;
+
+  const deadline = Date.now() + TIMEOUT_MS;
+  const models = [...new Set([MODEL(), ...FALLBACK_MODELS()])];
+  let lastError = null;
+
+  for (const model of models) {
+    for (let i = 0; i <= RETRY_DELAYS_MS.length; i++) {
+      const msLeft = deadline - Date.now();
+      if (msLeft < 1000) break;
+      try {
+        const text = await attempt(model, request, msLeft);
+        if (lastError) console.info(`Gemini succeeded with ${model} after a temporary error.`);
+        return text;
+      } catch (err) {
+        lastError = err;
+        const retryable = err.isTimeout || RETRYABLE_STATUS.has(errorStatus(err));
+        console.warn(`Gemini (${model}) attempt ${i + 1} failed: ${errorReason(err)}`);
+        if (!retryable) return fail(err); // e.g. bad API key or invalid request: retrying won't help
+        if (err.isTimeout || errorStatus(err) === 429) break; // try the next model straight away
+        const wait = RETRY_DELAYS_MS[i];
+        if (wait === undefined || Date.now() + wait > deadline - 1000) break;
+        await sleep(wait);
+      }
+    }
   }
+  return fail(lastError);
+}
+
+function fail(err) {
+  console.warn(`Gemini unavailable, using rule-based fallback (${err ? errorReason(err) : 'no time left'}).`);
+  return null;
 }
 
 const CHAT_SYSTEM_PROMPT = `You are "Ease", the supportive companion inside StudyEase, a self-care web app for Sri Lankan university students.
