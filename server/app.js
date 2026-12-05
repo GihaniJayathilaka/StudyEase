@@ -13,7 +13,8 @@ const { errorHandler, notFound } = require('./middleware/error');
 
 const app = express();
 
-// Security headers. The CSP allows our own files plus the Chart.js CDN and Google Fonts.
+// Security headers. The CSP allows our own files plus the Chart.js CDN, Google Fonts
+// and YouTube video thumbnails/players on the home page.
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -22,7 +23,8 @@ app.use(
         scriptSrc: ["'self'", 'https://cdnjs.cloudflare.com'],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-        imgSrc: ["'self'", 'data:'],
+        imgSrc: ["'self'", 'data:', 'https://i.ytimg.com'],
+        frameSrc: ['https://www.youtube-nocookie.com'],
         connectSrc: ["'self'"],
       },
     },

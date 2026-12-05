@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="t">
+  <title id="t">A study plan with tasks ticked off</title>
+  <rect width="240" height="150" rx="18" fill="#f7e6da"/>
+  <rect x="40" y="24" width="160" height="104" rx="14" fill="#ffffff"/>
+  <rect x="40" y="24" width="160" height="22" rx="11" fill="#c9774a"/>
+  <rect x="40" y="35" width="160" height="11" fill="#c9774a"/>
+  <circle cx="72" cy="24" r="4" fill="#ffffff"/><circle cx="168" cy="24" r="4" fill="#ffffff"/>
+  <g>
+    <rect x="56" y="58" width="16" height="16" rx="5" fill="#3d8a55"/>
+    <path d="M60 66l3 3 6-6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="80" y="62" width="80" height="8" rx="4" fill="#d8dfdd"/>
+    <rect x="56" y="82" width="16" height="16" rx="5" fill="#3d8a55"/>
+    <path d="M60 90l3 3 6-6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="80" y="86" width="64" height="8" rx="4" fill="#d8dfdd"/>
+    <rect x="56" y="106" width="16" height="16" rx="5" fill="none" stroke="#c9774a" stroke-width="2.4"/>
+    <rect x="80" y="110" width="88" height="8" rx="4" fill="#2f6f6a" opacity="0.75"/>
+  </g>
+  <!-- clock -->
+  <circle cx="196" cy="116" r="20" fill="#2f6f6a"/>
+  <circle cx="196" cy="116" r="15" fill="#ffffff"/>
+  <path d="M196 107v9l6 4" fill="none" stroke="#2f6f6a" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

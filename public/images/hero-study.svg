@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" role="img" aria-labelledby="t">
+  <title id="t">A calm student studying at a desk with a laptop, a plant and a cup of tea</title>
+  <!-- background -->
+  <circle cx="250" cy="170" r="155" fill="#ddece8"/>
+  <circle cx="90" cy="70" r="34" fill="#e9e7f7"/>
+  <circle cx="420" cy="250" r="26" fill="#f7e6da"/>
+
+  <!-- window with sun -->
+  <rect x="300" y="38" width="124" height="98" rx="12" fill="#ffffff" stroke="#c6ddd7" stroke-width="3"/>
+  <line x1="362" y1="40" x2="362" y2="134" stroke="#c6ddd7" stroke-width="3"/>
+  <line x1="302" y1="87" x2="422" y2="87" stroke="#c6ddd7" stroke-width="3"/>
+  <circle cx="335" cy="66" r="14" fill="#f3c58f"/>
+  <path d="M378 115c0-8 6-13 13-13 4-7 16-7 20 1 6 0 10 5 10 12z" fill="#e6eef0"/>
+
+  <!-- speech bubble -->
+  <rect x="58" y="96" width="118" height="54" rx="16" fill="#ffffff"/>
+  <path d="M100 148l-8 16 22-14z" fill="#ffffff"/>
+  <rect x="74" y="111" width="70" height="7" rx="3.5" fill="#2f6f6a" opacity="0.8"/>
+  <rect x="74" y="126" width="86" height="7" rx="3.5" fill="#cfe2dd"/>
+
+  <!-- student -->
+  <path d="M196 268c0-52 26-86 62-86s62 34 62 86z" fill="#6c63b5"/>
+  <path d="M244 182h28v18a14 14 0 0 1-28 0z" fill="#d99a72"/>
+  <circle cx="258" cy="150" r="32" fill="#e0a983"/>
+  <path d="M226 150c-4-30 18-48 40-44 20 3 30 20 24 40-8-12-22-18-36-16-12 2-22 10-28 20z" fill="#2b2f3a"/>
+  <path d="M226 150c-2 12 0 24 6 30-2-10-2-20-6-30z" fill="#2b2f3a"/>
+  <circle cx="248" cy="156" r="2.6" fill="#2b2f3a"/>
+  <circle cx="270" cy="156" r="2.6" fill="#2b2f3a"/>
+  <path d="M252 168q7 5 14 0" fill="none" stroke="#2b2f3a" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- desk -->
+  <rect x="40" y="262" width="400" height="14" rx="7" fill="#c9774a"/>
+  <rect x="70" y="276" width="12" height="60" rx="4" fill="#b0653d"/>
+  <rect x="398" y="276" width="12" height="60" rx="4" fill="#b0653d"/>
+
+  <!-- laptop (seen from behind) -->
+  <path d="M206 202h104l6 60H200z" fill="#e8ecea" stroke="#cdd5d3" stroke-width="2"/>
+  <path d="M258 222c-9 0-14 8-14 16 9 0 14-7 14-16zm0 0c9 0 14 8 14 16-9 0-14-7-14-16z" fill="#2f6f6a"/>
+  <rect x="188" y="258" width="140" height="7" rx="3.5" fill="#9aa6a8"/>
+
+  <!-- plant -->
+  <path d="M96 222c-20-6-30-26-26-42 16 4 28 20 26 42z" fill="#3d8a55"/>
+  <path d="M104 222c4-26 22-40 40-38 0 18-18 36-40 38z" fill="#5aa874"/>
+  <path d="M100 222c-6-24 0-46 12-56 8 16 4 40-12 56z" fill="#4a9a64"/>
+  <path d="M82 222h40l-5 40H87z" fill="#d9885a"/>
+
+  <!-- tea -->
+  <rect x="146" y="234" width="28" height="28" rx="6" fill="#ffffff" stroke="#cdd5d3" stroke-width="2"/>
+  <path d="M174 241a7 7 0 0 1 0 14" fill="none" stroke="#cdd5d3" stroke-width="3"/>
+  <path d="M154 226c-4-6 4-8 0-14M164 226c-4-6 4-8 0-14" fill="none" stroke="#9aa6a8" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- books -->
+  <rect x="346" y="250" width="72" height="12" rx="3" fill="#2f6f6a"/>
+  <rect x="352" y="238" width="62" height="12" rx="3" fill="#6c63b5"/>
+  <rect x="342" y="226" width="68" height="12" rx="3" fill="#f3c58f"/>
+
+  <!-- floating heart -->
+  <path d="M312 132c-6-8-18-2-12 8l12 10 12-10c6-10-6-16-12-8z" fill="#e08a7c"/>
+</svg>

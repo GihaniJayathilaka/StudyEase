@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="t">
+  <title id="t">Choosing a mood face in a quick check-in</title>
+  <rect width="240" height="150" rx="18" fill="#ddece8"/>
+  <rect x="30" y="30" width="180" height="90" rx="14" fill="#ffffff"/>
+  <rect x="46" y="44" width="80" height="8" rx="4" fill="#2f6f6a" opacity="0.8"/>
+  <g>
+    <circle cx="58" cy="88" r="13" fill="#f1f4f3"/>
+    <circle cx="89" cy="88" r="13" fill="#f1f4f3"/>
+    <circle cx="120" cy="88" r="13" fill="#f1f4f3"/>
+    <circle cx="151" cy="88" r="16" fill="#2f6f6a"/>
+    <circle cx="182" cy="88" r="13" fill="#f1f4f3"/>
+  </g>
+  <g fill="none" stroke="#9aa6a8" stroke-width="2" stroke-linecap="round">
+    <path d="M52 94q6-5 12 0"/><path d="M83 94q6-2 12 0"/><path d="M114 93h12"/><path d="M176 91q6 6 12 0"/>
+  </g>
+  <g fill="#9aa6a8"><circle cx="54" cy="85" r="1.6"/><circle cx="62" cy="85" r="1.6"/><circle cx="85" cy="85" r="1.6"/><circle cx="93" cy="85" r="1.6"/><circle cx="116" cy="85" r="1.6"/><circle cx="124" cy="85" r="1.6"/><circle cx="178" cy="85" r="1.6"/><circle cx="186" cy="85" r="1.6"/></g>
+  <g fill="#ffffff"><circle cx="146" cy="84" r="1.9"/><circle cx="156" cy="84" r="1.9"/></g>
+  <path d="M144 91q7 6 14 0" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="46" y="108" width="148" height="5" rx="2.5" fill="#f1f4f3"/>
+  <rect x="46" y="108" width="62" height="5" rx="2.5" fill="#c9774a"/>
+</svg>

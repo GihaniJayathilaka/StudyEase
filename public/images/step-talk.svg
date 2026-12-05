@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="t">
+  <title id="t">Writing in a journal and talking it through</title>
+  <rect width="240" height="150" rx="18" fill="#e9e7f7"/>
+  <!-- notebook -->
+  <rect x="28" y="30" width="104" height="96" rx="10" fill="#ffffff"/>
+  <rect x="28" y="30" width="14" height="96" rx="7" fill="#6c63b5"/>
+  <g stroke="#e1def3" stroke-width="3" stroke-linecap="round">
+    <line x1="54" y1="54" x2="120" y2="54"/><line x1="54" y1="70" x2="120" y2="70"/>
+    <line x1="54" y1="86" x2="110" y2="86"/><line x1="54" y1="102" x2="96" y2="102"/>
+  </g>
+  <!-- pencil -->
+  <g transform="rotate(-35 112 104)">
+    <rect x="100" y="98" width="46" height="10" rx="2" fill="#f3c58f"/>
+    <path d="M100 98l-10 5 10 5z" fill="#5f6b70"/>
+    <rect x="140" y="98" width="8" height="10" rx="2" fill="#e08a7c"/>
+  </g>
+  <!-- chat bubbles -->
+  <rect x="140" y="34" width="76" height="30" rx="12" fill="#6c63b5"/>
+  <rect x="150" y="45" width="50" height="7" rx="3.5" fill="#ffffff" opacity="0.85"/>
+  <rect x="152" y="74" width="66" height="30" rx="12" fill="#ffffff"/>
+  <rect x="162" y="85" width="40" height="7" rx="3.5" fill="#2f6f6a" opacity="0.75"/>
+  <path d="M186 114c-4-5-12-1-8 5l8 7 8-7c4-6-4-10-8-5z" fill="#e08a7c"/>
+</svg>
