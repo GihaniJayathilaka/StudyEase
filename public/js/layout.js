@@ -45,6 +45,32 @@ const NAV = [
   { href: '/sounds', label: 'Relaxation Sounds', icon: 'sounds' },
 ];
 
+// Illustration shown in the header banner of each page. tone sets the banner colour.
+const PAGE_ART = {
+  '/dashboard': { src: '/images/hero-study.svg', tone: 'primary' },
+  '/talk': { src: '/images/banner-talk.svg', tone: 'calm', compact: true },
+  '/mood': { src: '/images/step-checkin.svg', tone: 'primary' },
+  '/journal': { src: '/images/step-talk.svg', tone: 'calm' },
+  '/history': { src: '/images/banner-history.svg', tone: 'primary' },
+  '/planner': { src: '/images/step-plan.svg', tone: 'accent' },
+  '/tips': { src: '/images/tile-study.svg', tone: 'accent' },
+  '/breathing': { src: '/images/tile-breathe.svg', tone: 'calm' },
+  '/sounds': { src: '/images/tile-relax.svg', tone: 'primary' },
+};
+
+function addPageBanner(topbar, path) {
+  const art = PAGE_ART[path];
+  if (!topbar || !art) return;
+  topbar.classList.add('page-banner', `tone-${art.tone}`);
+  if (art.compact) topbar.classList.add('compact');
+  const img = document.createElement('img');
+  img.className = 'page-banner-art';
+  img.src = art.src;
+  img.alt = ''; // decorative: the page title already says what the page is
+  img.setAttribute('aria-hidden', 'true');
+  topbar.appendChild(img);
+}
+
 function renderLayout() {
   const path = window.location.pathname.replace(/\.html$/, '');
   const sidebar = $('#sidebar');
@@ -72,6 +98,7 @@ function renderLayout() {
     btn.innerHTML = icon('menu');
     btn.addEventListener('click', () => sidebar.classList.toggle('open'));
     topbar.prepend(btn);
+    addPageBanner(topbar, path);
   }
 
   const footer = document.createElement('footer');

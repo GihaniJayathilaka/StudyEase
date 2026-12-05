@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" role="img" aria-labelledby="t">
+  <title id="t">A small plant growing in a pot next to an open journal, under a warm sun</title>
+  <circle cx="240" cy="180" r="150" fill="#ffffff" opacity="0.55"/>
+  <circle cx="380" cy="70" r="30" fill="#f3c58f"/>
+  <g stroke="#f3c58f" stroke-width="4" stroke-linecap="round">
+    <path d="M380 22v-10M380 128v10M332 70h-10M428 70h10M346 36l-7-7M414 104l7 7M414 36l7-7M346 104l-7 7"/>
+  </g>
+  <circle cx="92" cy="72" r="24" fill="#e9e7f7"/>
+  <!-- ground -->
+  <rect x="50" y="286" width="380" height="14" rx="7" fill="#c9774a"/>
+  <!-- journal -->
+  <path d="M74 286l14-56h70l-14 56z" fill="#6c63b5"/>
+  <path d="M80 282l13-48h60l-13 48z" fill="#ffffff"/>
+  <g stroke="#e1def3" stroke-width="3" stroke-linecap="round">
+    <path d="M98 248h40M95 258h40M92 268h28"/>
+  </g>
+  <rect x="150" y="258" width="44" height="7" rx="3" fill="#f3c58f" transform="rotate(-25 172 262)"/>
+  <!-- plant stem and leaves -->
+  <path d="M260 236c0-40-6-74 0-120" fill="none" stroke="#3d8a55" stroke-width="6" stroke-linecap="round"/>
+  <path d="M258 196c-30-4-50-26-50-48 26 2 46 22 50 48z" fill="#5aa874"/>
+  <path d="M261 170c28-6 46-30 44-52-26 4-42 26-44 52z" fill="#4a9a64"/>
+  <path d="M259 134c-22-6-34-24-32-42 20 4 32 20 32 42z" fill="#3d8a55"/>
+  <path d="M262 116c4-18 18-30 34-30-2 18-16 30-34 30z" fill="#5aa874"/>
+  <circle cx="261" cy="108" r="9" fill="#e08a7c"/>
+  <circle cx="261" cy="108" r="4" fill="#f3c58f"/>
+  <!-- pot -->
+  <path d="M216 236h88l-10 50h-68z" fill="#d9885a"/>
+  <rect x="210" y="228" width="100" height="16" rx="6" fill="#c9774a"/>
+  <!-- sparkles and heart -->
+  <path d="M330 170l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#a69ee8"/>
+  <path d="M176 128l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#6fb5ac"/>
+  <path d="M352 236c-5-7-16-2-11 7l11 9 11-9c5-9-6-14-11-7z" fill="#e08a7c"/>
+</svg>

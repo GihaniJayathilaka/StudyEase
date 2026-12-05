@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="t">
+  <title id="t">A mood chart rising over the week with happier faces</title>
+  <rect width="240" height="150" rx="18" fill="#ddece8"/>
+  <rect x="24" y="22" width="192" height="106" rx="14" fill="#ffffff"/>
+  <g stroke="#eef2f1" stroke-width="2">
+    <path d="M44 48h152M44 72h152M44 96h152"/>
+  </g>
+  <path d="M44 112h152" stroke="#d8dfdd" stroke-width="2"/>
+  <!-- stress bars -->
+  <g fill="#f7e6da">
+    <rect x="52" y="78" width="14" height="34" rx="4"/>
+    <rect x="80" y="70" width="14" height="42" rx="4"/>
+    <rect x="108" y="86" width="14" height="26" rx="4"/>
+    <rect x="136" y="92" width="14" height="20" rx="4"/>
+    <rect x="164" y="98" width="14" height="14" rx="4"/>
+  </g>
+  <!-- mood line -->
+  <path d="M59 90L87 82 115 66 143 56 171 40" fill="none" stroke="#2f6f6a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#2f6f6a">
+    <circle cx="59" cy="90" r="5"/><circle cx="87" cy="82" r="5"/><circle cx="115" cy="66" r="5"/><circle cx="143" cy="56" r="5"/>
+  </g>
+  <!-- happy face at the end -->
+  <circle cx="171" cy="40" r="13" fill="#2f6f6a"/>
+  <circle cx="166.5" cy="37" r="1.8" fill="#ffffff"/>
+  <circle cx="175.5" cy="37" r="1.8" fill="#ffffff"/>
+  <path d="M165 43q6 5 12 0" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M200 30l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#f3c58f"/>
+</svg>

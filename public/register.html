@@ -10,9 +10,26 @@
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-  <main class="auth-wrap">
+  <main class="auth-split">
+    <aside class="auth-side">
+      <a class="brand" href="/"><span class="brand-mark">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19l7-7"/></svg>
+      </span>StudyEase</a>
+      <img class="auth-illustration" src="/images/auth-grow.svg" width="480" height="340"
+           alt="Illustration of a small plant growing in a pot next to an open journal, under a warm sun" />
+      <blockquote class="auth-quote">
+        <p>“Small steps every day add up to big changes.”</p>
+        <span>Start looking after yourself through exams, deadlines and everything in between.</span>
+      </blockquote>
+      <ul class="auth-points">
+        <li><span aria-hidden="true">✓</span> Free for university students</li>
+        <li><span aria-hidden="true">✓</span> Mood check-ins in under a minute</li>
+        <li><span aria-hidden="true">✓</span> Breathing, sounds and study tips in one place</li>
+      </ul>
+    </aside>
+
+    <section class="auth-main">
     <div class="card auth-card">
-      <a class="brand" href="/">StudyEase</a>
       <h1>Create your account</h1>
       <p class="muted">Your journal and notes are private and encrypted.</p>
       <form id="authForm" data-mode="register" novalidate>
@@ -31,6 +48,7 @@
       </form>
       <p class="small muted">Already have an account? <a href="/login">Log in</a></p>
     </div>
+    </section>
   </main>
   <script src="/js/api.js"></script>
   <script src="/js/auth.js"></script>
