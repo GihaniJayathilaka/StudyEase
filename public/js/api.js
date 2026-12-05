@@ -21,9 +21,29 @@ const Session = {
   // Last time the student used StudyEase (in any tab), as a timestamp in ms; 0 if unknown.
   get lastActive() { return Number(localStorage.getItem(ACTIVE_KEY)) || 0; },
   touch() { localStorage.setItem(ACTIVE_KEY, String(Date.now())); },
+  // When the current login was issued / expires, in ms (read from the token; null if unknown).
+  get tokenTimes() {
+    try {
+      const part = this.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const { iat, exp } = JSON.parse(atob(part));
+      return { issuedAt: iat * 1000, expiresAt: exp ? exp * 1000 : null };
+    } catch {
+      return null;
+    }
+  },
+  // True when there is a login that hasn't expired yet.
+  get isValid() {
+    if (!this.token) return false;
+    const times = this.tokenTimes;
+    return !times?.expiresAt || times.expiresAt > Date.now();
+  },
   // Call at the top of every logged-in page.
   require() {
     if (!this.token) window.location.replace('/login');
+    else if (!this.isValid) {
+      this.clear();
+      window.location.replace('/login?expired=1');
+    }
   },
 };
 
@@ -43,7 +63,7 @@ async function request(method, url, body) {
   const isLoginForm = url.startsWith('/auth/') && !url.startsWith('/auth/me');
   if (res.status === 401 && !isLoginForm) {
     Session.clear();
-    window.location.replace('/login');
+    window.location.replace('/login?session=ended');
   }
   if (!res.ok) throw new Error(data.message || 'Something went wrong.');
   return data;

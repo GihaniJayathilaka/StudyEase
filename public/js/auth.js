@@ -1,5 +1,6 @@
 // Login and registration forms.
-if (Session.token) window.location.replace('/dashboard');
+if (Session.isValid) window.location.replace('/dashboard');
+else if (Session.token) Session.clear(); // an old, expired login
 
 const form = $('#authForm');
 const mode = form.dataset.mode;
@@ -13,6 +14,10 @@ if (mode === 'login') {
   }
   if (params.get('expired') === '1') {
     toast('You were logged out after 30 minutes without activity. Please log in again.', 'info');
+    history.replaceState(null, '', location.pathname);
+  }
+  if (params.get('session') === 'ended') {
+    toast('Your session has ended. Please log in again.', 'info');
     history.replaceState(null, '', location.pathname);
   }
   // Carry the email the student already typed over to the forgot password page.

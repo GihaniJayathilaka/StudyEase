@@ -34,7 +34,8 @@ B.Sc. (Hons) in Information Systems – Final Year Project, Faculty of Managemen
 
 | Feature | What it does |
 |---|---|
-| Register and log in | Email and password accounts with form checks (empty fields, email format, password rules) |
+| Register and log in | Email and password accounts with form checks (empty fields, email format, password rules); an eye button on every password box shows or hides the password |
+| Automatic logout | Logs out after **30 minutes without activity**, with an "Are you still there?" warning and a 60-second countdown one minute before. Playing relaxation sounds or doing a breathing exercise counts as activity. Logging out in one tab logs out all open tabs. The server enforces it too: logins last 35 minutes and are renewed only while the student is active |
 | My Profile | Shows your details read-only; **Edit** to change name, email or university (changing the email asks for your password) |
 | Change password | From the profile page; other devices are logged out automatically |
 | Forgot password | Emails a one-time reset link that expires after 30 minutes |
@@ -116,8 +117,8 @@ studyease/
 │   │                         mood, journal, history, planner, tips, breathing, sounds, profile
 │   ├── css/style.css         All styles, including the light and dark themes
 │   ├── js/
-│   │   ├── api.js            API calls, login session, alerts (toast) and confirmation dialog
-│   │   ├── layout.js         Sidebar, page header banners and the "Get help now" panel
+│   │   ├── api.js            API calls, login session, alerts (toast), confirmation dialog, show/hide password
+│   │   ├── layout.js         Sidebar, page header banners, "Get help now" panel and the 30-minute auto logout
 │   │   ├── theme.js          Light / dark theme and the toggle button
 │   │   └── ...               One script per page
 │   └── images/               SVG illustrations
@@ -157,7 +158,7 @@ cp .env.example .env      # Windows: copy .env.example .env
 | `MONGODB_URI` | Yes | MongoDB connection string |
 | `JWT_SECRET` | Yes | Long random string used to sign logins |
 | `ENCRYPTION_KEY` | Yes | 64 hex characters used to encrypt journals, notes and chats |
-| `JWT_EXPIRES_IN` | No | How long a login lasts (default `7d`) |
+| `JWT_EXPIRES_IN` | No | How long a login lasts without being renewed (default `35m` = 30-minute inactivity limit + 5-minute buffer). The browser renews it while the student is active |
 | `PORT` | No | Local port (default `5000`) |
 | `APP_TIMEZONE` | No | Time zone for "today" in daily plans and streaks (default `Asia/Colombo`) |
 | `GEMINI_API_KEY` | No | Gemini API key; leave empty to use built-in responses |
@@ -207,6 +208,7 @@ Routes marked 🔒 need the header `Authorization: Bearer <token>`.
 | POST | `/api/auth/reset-password` | Set a new password with the emailed token |
 | GET, PUT 🔒 | `/api/auth/me` | Current user / update name, email, university |
 | PUT 🔒 | `/api/auth/me/password` | Change password (returns a new token) |
+| POST 🔒 | `/api/auth/refresh` | Swap a still-valid login for a fresh 35-minute one (called by the browser while the student is active) |
 | DELETE 🔒 | `/api/auth/me` | Delete the account and all its data (needs the password) |
 | GET, POST 🔒 | `/api/moods` | List / record mood check-ins |
 | DELETE 🔒 | `/api/moods/:id` | Delete a check-in |
@@ -223,13 +225,17 @@ Routes marked 🔒 need the header `Authorization: Bearer <token>`.
 | GET 🔒 | `/api/dashboard` | Dashboard summary |
 | GET | `/api/health` | Health check |
 
-Rate limits: 500 requests per 15 minutes on the API, 30 per 15 minutes on `/api/auth` routes to slow down password guessing, and 15 chat messages per minute.
+Rate limits: 500 requests per 15 minutes on the API, 30 per 15 minutes on `/api/auth` routes to slow down password guessing (session refresh is excluded), and 15 chat messages per minute.
 
 ## Privacy, safety and ethics
 
 - Journal entries, mood notes and chat messages are encrypted (AES-256-GCM) before they are stored. Passwords are hashed with bcrypt.
 - Each student can only access their own data. Every query is filtered by the logged-in user.
 - Changing or resetting a password logs out every other device. Deleted accounts can no longer be used, even with an old login.
+- Students are logged out automatically after 30 minutes without activity, so a shared or unattended computer doesn't stay logged in. This is enforced in two places:
+  - **Browser:** shows the warning and logs out after 30 minutes (`IDLE_LIMIT_MS` in `public/js/layout.js`).
+  - **Server:** logins expire after 35 minutes (`JWT_EXPIRES_IN`). While the student is active, the browser swaps the login for a fresh one every few minutes through `/api/auth/refresh`. An unused or copied login therefore stops working within 35 minutes.
+  - If you change one limit, keep `JWT_EXPIRES_IN` about 5 minutes longer than `IDLE_LIMIT_MS`.
 - Password reset links are single-use, expire after 30 minutes and are stored only as a hash. Reset links are never written to production logs.
 - Only a short summary (first name, mood scores, stress topics, task titles) is sent to the AI for the daily plan.
 - Crisis detection runs before any AI call and does not depend on the AI being available.
@@ -252,5 +258,4 @@ The app can also run as a single Node.js service (for example on Render or Railw
 
 - Rule-based analysis works best with English text. Sinhala and Tamil support would improve accessibility.
 - Reminders appear when the app is open; push notifications would need a service worker.
-- Password reset needs a working email account; there is no SMS option yet.
-- The system has not been clinically validated and should only be used for everyday self-care.
+- Password reset needs a working email account; there is no SMS option yet.- The system has not been clinically validated and should only be used for everyday self-care.

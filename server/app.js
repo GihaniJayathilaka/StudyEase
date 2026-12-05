@@ -34,8 +34,10 @@ app.use(
 app.use(express.json({ limit: '100kb' }));
 
 // General API limit, plus a stricter one on login/register to slow down password guessing.
+// Session refresh is skipped: it needs a valid login, so it can't be used to guess passwords,
+// and students on the same campus network would otherwise share the 30-request budget.
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 500 }));
-app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30 }));
+app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, skip: (req) => req.path === '/refresh' }));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);

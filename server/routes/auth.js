@@ -5,7 +5,9 @@ const requireAuth = require('../middleware/auth');
 const { HttpError } = require('../middleware/error');
 const { sendPasswordResetEmail } = require('../services/mailer');
 
-const signToken = (user) => jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+// Logins are short-lived (default 35 minutes) and are renewed by /refresh while the student is active,
+// so an unused session ends on the server too. 35 = the 30-minute inactivity limit + a 5-minute buffer.
+const signToken = (user) => jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '35m' });
 
 function checkNewPassword(password) {
   if (!password) throw new HttpError(400, 'Please enter a password.');
@@ -87,6 +89,16 @@ router.post('/reset-password', async (req, res) => {
   await user.save();
 
   res.json({ message: 'Your password has been reset. You can now log in with your new password.' });
+});
+
+// ---------- Keep an active session going ----------
+
+// Called by the browser every few minutes while the student is using StudyEase.
+// Needs a valid (not yet expired) login and returns a fresh one.
+router.post('/refresh', requireAuth, async (req, res) => {
+  const user = await User.findById(req.userId);
+  if (!user) throw new HttpError(401, 'Your account could not be found. Please log in again.');
+  res.json({ token: signToken(user), user });
 });
 
 // ---------- Profile ----------

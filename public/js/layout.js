@@ -214,7 +214,26 @@ checkReminders();
 const idleBusyChecks = [];
 function keepAwakeWhile(check) { idleBusyChecks.push(check); }
 
-const idle = { warning: null, countdownTimer: null, lastTouch: 0 };
+const idle = { warning: null, countdownTimer: null, lastTouch: 0, refreshing: false };
+
+// The server login lasts 35 minutes. While the student is active we swap it for a fresh one
+// once it is more than 5 minutes old, so the server ends the session only when StudyEase isn't used.
+const REFRESH_AFTER_MS = 5 * 60 * 1000;
+
+async function refreshLogin(force = false) {
+  const times = Session.tokenTimes;
+  if (idle.refreshing || !times) return;
+  if (!force && Date.now() - times.issuedAt < REFRESH_AFTER_MS) return;
+  idle.refreshing = true;
+  try {
+    const { token, user } = await api.post('/auth/refresh');
+    Session.save(token, user); // shared with every open tab
+  } catch {
+    // If the login has already ended, api.js sends the student to the login page.
+  } finally {
+    idle.refreshing = false;
+  }
+}
 
 function recordActivity() {
   if (idle.warning) return; // while the warning is open, only "Stay logged in" counts
@@ -254,6 +273,7 @@ function showIdleWarning() {
     closeIdleWarning();
     idle.lastTouch = Date.now();
     Session.touch();
+    refreshLogin(true);
     toast("Welcome back! You're still logged in.", 'info');
   });
   $('#idleLogout', overlay).addEventListener('click', logoutForInactivity);
@@ -270,17 +290,21 @@ function showIdleWarning() {
 
 function checkIdle() {
   if (!Session.token) return window.location.replace('/login');
+  if (!Session.isValid) return logoutForInactivity();
 
   // Sounds playing, breathing exercise running, etc. count as being in use.
   if (idleBusyChecks.some((check) => { try { return check(); } catch { return false; } })) {
     if (idle.warning) closeIdleWarning();
     idle.lastTouch = Date.now();
     Session.touch();
+    refreshLogin();
     return;
   }
 
   const idleFor = Date.now() - Session.lastActive;
   if (idleFor >= IDLE_LIMIT_MS) return logoutForInactivity();
+  // Active in the last couple of minutes: keep the server login fresh.
+  if (idleFor < 2 * 60 * 1000) refreshLogin();
   if (idleFor >= IDLE_LIMIT_MS - IDLE_WARNING_MS) {
     if (!idle.warning) showIdleWarning();
   } else if (idle.warning) {
