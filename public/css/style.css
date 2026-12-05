@@ -404,6 +404,8 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
 /* Home page: hero illustration, steps and videos */
 .public-nav .row { flex-wrap: nowrap; gap: 0.4rem; align-items: center; }
 .public-nav .brand { padding-bottom: 0; }
+/* No drop shadow in the nav: the shadow made the round button look like it sat higher than the others */
+.public-nav .theme-toggle { box-shadow: none; width: 42px; height: 42px; }
 .public-nav .row > * { flex: none; }
 .feature-grid > .card, .steps > .card, .video-grid > .card { margin-top: 0; }
 .hero-tiles { display: flex; gap: 0.9rem; margin: 0 0 1.5rem; }
