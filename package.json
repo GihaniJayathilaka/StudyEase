@@ -8,7 +8,13 @@
     "dev": "node --watch server/server.js",
     "test": "node --test"
   },
-  "keywords": ["mental-wellness", "self-care", "gemini", "express", "mongodb"],
+  "keywords": [
+    "mental-wellness",
+    "self-care",
+    "gemini",
+    "express",
+    "mongodb"
+  ],
   "dependencies": {
     "@google/genai": "^2.30.0",
     "bcryptjs": "^3.0.3",
@@ -17,8 +23,11 @@
     "express-rate-limit": "^8.7.1",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.11.3"
+    "mongoose": "^9.11.3",
+    "nodemailer": "^7.0.13"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "private": true
 }

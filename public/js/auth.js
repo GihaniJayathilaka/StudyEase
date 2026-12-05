@@ -5,6 +5,23 @@ const form = $('#authForm');
 const mode = form.dataset.mode;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+if (mode === 'login') {
+  const params = new URLSearchParams(location.search);
+  if (params.get('reset') === '1') {
+    toast('Your password has been reset. Please log in with your new password.');
+    history.replaceState(null, '', location.pathname);
+  }
+  // Carry the email the student already typed over to the forgot password page.
+  const forgotLink = $('a[href="/forgot-password"]');
+  forgotLink?.addEventListener('click', (e) => {
+    const email = $('#email').value.trim();
+    if (email) {
+      e.preventDefault();
+      window.location.href = `/forgot-password?email=${encodeURIComponent(email)}`;
+    }
+  });
+}
+
 // Returns the first problem with the form as [field, message], or null when it is valid.
 function findProblem(data) {
   if (mode === 'register' && !data.name?.trim()) {

@@ -33,7 +33,9 @@ async function request(method, url, body) {
   }
 
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && !url.startsWith('/auth/')) {
+  // A 401 from login/register just means wrong details; anywhere else it means the session ended.
+  const isLoginForm = url.startsWith('/auth/') && !url.startsWith('/auth/me');
+  if (res.status === 401 && !isLoginForm) {
     Session.clear();
     window.location.replace('/login');
   }
@@ -45,7 +47,7 @@ const api = {
   get: (url) => request('GET', url),
   post: (url, body) => request('POST', url, body),
   put: (url, body) => request('PUT', url, body),
-  del: (url) => request('DELETE', url),
+  del: (url, body) => request('DELETE', url, body),
 };
 
 // ---------- UI helpers ----------

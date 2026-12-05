@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" role="img" aria-labelledby="t">
+  <title id="t">A padlock opening with a key, next to an envelope with a reset link</title>
+  <circle cx="240" cy="170" r="150" fill="#ffffff" opacity="0.55"/>
+  <circle cx="96" cy="80" r="26" fill="#e9e7f7"/>
+  <circle cx="400" cy="250" r="22" fill="#f7e6da"/>
+  <!-- envelope -->
+  <g transform="rotate(-8 120 220)">
+    <rect x="62" y="180" width="124" height="84" rx="12" fill="#ffffff" stroke="#d9d5f3" stroke-width="3"/>
+    <path d="M66 186l58 44 58-44" fill="none" stroke="#6c63b5" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="176" cy="186" r="14" fill="#e08a7c"/>
+    <path d="M170 186l4 4 8-8" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- padlock -->
+  <path d="M228 140v-30a42 42 0 0 1 84 0v6" fill="none" stroke="#2f6f6a" stroke-width="14" stroke-linecap="round"/>
+  <rect x="206" y="138" width="128" height="112" rx="22" fill="#2f6f6a"/>
+  <rect x="206" y="138" width="128" height="26" rx="13" fill="#3a827c"/>
+  <circle cx="270" cy="190" r="14" fill="#ddece8"/>
+  <rect x="264" y="196" width="12" height="28" rx="6" fill="#ddece8"/>
+  <!-- key -->
+  <g transform="rotate(-30 360 150)">
+    <circle cx="372" cy="146" r="22" fill="#f3c58f"/>
+    <circle cx="372" cy="146" r="9" fill="#ffffff"/>
+    <rect x="300" y="140" width="54" height="12" rx="6" fill="#f3c58f"/>
+    <rect x="306" y="150" width="8" height="14" rx="3" fill="#f3c58f"/>
+    <rect x="320" y="150" width="8" height="10" rx="3" fill="#f3c58f"/>
+  </g>
+  <!-- sparkles -->
+  <path d="M190 92l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#a69ee8"/>
+  <path d="M352 82l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#6fb5ac"/>
+  <path d="M360 236c-5-7-16-2-11 7l11 9 11-9c5-9-6-14-11-7z" fill="#e08a7c"/>
+</svg>

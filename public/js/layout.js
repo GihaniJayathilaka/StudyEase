@@ -19,6 +19,7 @@ const ICON_PATHS = {
   social: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>',
   study: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/>',
   sleep: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 };
 
 function icon(name) {
@@ -43,6 +44,8 @@ const NAV = [
   { section: 'Relax' },
   { href: '/breathing', label: 'Breathing Exercise', icon: 'breathing' },
   { href: '/sounds', label: 'Relaxation Sounds', icon: 'sounds' },
+  { section: 'Account' },
+  { href: '/profile', label: 'My Profile', icon: 'user' },
 ];
 
 // Illustration shown in the header banner of each page. tone sets the banner colour.
@@ -56,7 +59,20 @@ const PAGE_ART = {
   '/tips': { src: '/images/tile-study.svg', tone: 'accent' },
   '/breathing': { src: '/images/tile-breathe.svg', tone: 'calm' },
   '/sounds': { src: '/images/tile-relax.svg', tone: 'primary' },
+  '/profile': { src: '/images/banner-profile.svg', tone: 'primary' },
 };
+
+// Small "you" chip at the bottom of the sidebar that links to the profile page.
+function refreshUserChip() {
+  const chip = $('#userChip');
+  if (!chip) return;
+  const user = Session.user || {};
+  const name = user.name || 'My profile';
+  const letters = String(user.name || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
+  $('.user-chip-avatar', chip).textContent = letters;
+  $('.user-chip-name', chip).textContent = name;
+  $('.user-chip-email', chip).textContent = user.email || '';
+}
 
 function addPageBanner(topbar, path) {
   const art = PAGE_ART[path];
@@ -85,9 +101,15 @@ function renderLayout() {
       ).join('')}
     </nav>
     <div class="sidebar-bottom">
+      <a class="user-chip ${path === '/profile' ? 'active' : ''}" id="userChip" href="/profile" aria-label="Open my profile">
+        <span class="user-chip-avatar" aria-hidden="true"></span>
+        <span class="user-chip-text"><span class="user-chip-name"></span><span class="user-chip-email"></span></span>
+      </a>
       <button class="btn help-btn" id="helpBtn" type="button">${icon('help')} Get help now</button>
       <button class="btn ghost" id="logoutBtn" type="button">${icon('logout')} Log out</button>
     </div>`;
+
+  refreshUserChip();
 
   const topbar = $('.topbar');
   if (topbar) {

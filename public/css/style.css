@@ -147,6 +147,35 @@ textarea { resize: vertical; min-height: 120px; }
   border-radius: 14px; flex-shrink: 0;
 }
 .page-banner .btn { white-space: nowrap; }
+
+/* Sidebar "you" chip linking to the profile page */
+.user-chip {
+  display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.6rem; margin-bottom: 0.35rem;
+  border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.user-chip:hover, .user-chip.active { border-color: var(--primary); background: var(--primary-soft); }
+.user-chip-avatar, .avatar {
+  display: grid; place-items: center; flex-shrink: 0; border-radius: 50%;
+  background: var(--primary); color: var(--primary-ink); font-weight: 800;
+}
+.user-chip-avatar { width: 34px; height: 34px; font-size: 0.85rem; }
+.user-chip-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.user-chip-name { font-weight: 700; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-chip-email { font-size: 0.75rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Profile page */
+.profile-summary { display: flex; align-items: center; gap: 1.25rem; }
+.profile-summary h2 { margin-bottom: 0.15rem; }
+.profile-summary .muted { margin-bottom: 0.5rem; }
+.avatar { width: 72px; height: 72px; font-size: 1.6rem; font-family: var(--font-head); box-shadow: var(--shadow); }
+.profile-grid { margin-top: 1rem; align-items: start; }
+.form-actions > * { flex: 0 0 auto; }
+.danger-zone { margin-top: 1rem; border-color: var(--danger-soft); }
+.danger-zone h2 { color: var(--danger); }
+.danger-zone form { align-items: flex-end; }
+.danger-zone .field { margin-bottom: 0; max-width: 360px; }
+.danger-zone .btn { flex: 0 0 auto; }
 .page-banner.compact { min-height: 0; padding: 0.75rem 1.25rem; }
 .page-banner.compact .page-banner-art { height: 96px; margin-left: 0; }
 .page-banner.compact ~ .chat { height: calc(100vh - 262px); }
@@ -335,6 +364,15 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
 
 .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 1.25rem; }
 .auth-card { width: 100%; max-width: 420px; }
+
+/* Forgot / reset password extras */
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.label-row label { margin-bottom: 0.35rem; }
+.auth-status-icon {
+  width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 0.9rem;
+  background: var(--primary-soft); color: var(--primary); font-size: 1.6rem;
+}
+.link-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--primary); text-decoration: underline; cursor: pointer; }
 
 /* Login and register: illustration panel on the left, form on the right */
 .auth-split { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
