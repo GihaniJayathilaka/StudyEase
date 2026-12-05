@@ -132,6 +132,19 @@ input:focus, textarea:focus, select:focus, .btn:focus-visible, button:focus-visi
   outline: 3px solid var(--primary-soft); outline-offset: 1px; border-color: var(--primary);
 }
 textarea { resize: vertical; min-height: 120px; }
+
+/* Password box with an eye button to show / hide the password (added by api.js) */
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 2.9rem; }
+.password-toggle {
+  position: absolute; top: 50%; right: 0.35rem; transform: translateY(-50%);
+  width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.password-toggle:hover { color: var(--ink); background: var(--surface-2); }
+.password-toggle svg { width: 20px; height: 20px; }
+/* Hide the browser's own reveal button (Edge) so there aren't two eyes */
+input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display: none; }
 .field { margin-bottom: 1rem; }
 .check { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 600; }
 .check input { width: auto; margin-top: 0.25rem; accent-color: var(--primary); }

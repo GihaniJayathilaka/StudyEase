@@ -161,6 +161,53 @@ function confirmDialog({
   });
 }
 
+// ---------- Show / hide password (eye button) ----------
+const EYE_ICONS = {
+  show: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  hide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+};
+
+function setPasswordVisible(input, button, visible) {
+  input.type = visible ? 'text' : 'password';
+  button.innerHTML = visible ? EYE_ICONS.hide : EYE_ICONS.show;
+  button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+  button.title = visible ? 'Hide password' : 'Show password';
+  button.setAttribute('aria-pressed', String(visible));
+}
+
+// Adds an eye button to every password box on the page.
+function addPasswordToggles(root = document) {
+  $$('input[type="password"]', root).forEach((input) => {
+    if (input.dataset.eye) return;
+    input.dataset.eye = '1';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'password-wrap';
+    input.replaceWith(wrap);
+    wrap.appendChild(input);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'password-toggle';
+    if (input.id) button.setAttribute('aria-controls', input.id);
+    setPasswordVisible(input, button, false);
+    wrap.appendChild(button);
+
+    button.addEventListener('click', () => {
+      setPasswordVisible(input, button, input.type === 'password');
+      // Keep typing where you were.
+      input.focus();
+      const end = input.value.length;
+      try { input.setSelectionRange(end, end); } catch { /* not supported on some inputs */ }
+    });
+
+    // Hide the password again when its form is cleared (e.g. after saving or Cancel).
+    input.form?.addEventListener('reset', () => setPasswordVisible(input, button, false));
+  });
+}
+
+addPasswordToggles();
+
 function formatDate(value, opts = { day: 'numeric', month: 'short', year: 'numeric' }) {
   return new Date(value).toLocaleDateString(undefined, opts);
 }
