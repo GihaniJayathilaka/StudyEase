@@ -1,4 +1,4 @@
-// My Profile: view and edit personal details, change password, delete account.
+// My Profile: details are shown read-only; Edit / Change / Delete buttons open the matching form.
 let profile = null;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -6,7 +6,10 @@ function initials(name) {
   return String(name || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
 }
 
-function renderSummary(user) {
+const longDate = (value) => formatDate(value, { day: 'numeric', month: 'long', year: 'numeric' });
+
+// ---------- Showing the profile ----------
+function renderProfile(user) {
   $('#avatar').textContent = initials(user.name);
   $('#summaryName').textContent = user.name;
   $('#summaryEmail').textContent = user.email;
@@ -14,21 +17,23 @@ function renderSummary(user) {
   uni.textContent = user.university || '';
   uni.hidden = !user.university;
   $('#summarySince').textContent = user.createdAt ? `Member since ${formatDate(user.createdAt, { month: 'long', year: 'numeric' })}` : '';
-}
 
-function fillDetails(user) {
-  $('#name').value = user.name || '';
-  $('#email').value = user.email || '';
-  $('#university').value = user.university || '';
-  $('#emailPassword').value = '';
-  $('#emailPasswordField').classList.add('hidden');
+  $('#viewName').textContent = user.name;
+  $('#viewEmail').textContent = user.email;
+  const viewUni = $('#viewUniversity');
+  viewUni.textContent = user.university || 'Not added';
+  viewUni.classList.toggle('muted', !user.university);
+  $('#viewSince').textContent = user.createdAt ? longDate(user.createdAt) : '–';
+  $('#viewPasswordChanged').textContent = user.passwordChangedAt
+    ? longDate(user.passwordChangedAt)
+    : 'Not changed since you joined';
 }
 
 // Keep the user saved in the browser in sync, so the rest of the app shows the new name.
 function rememberUser(user, token = Session.token) {
   Session.save(token, user);
   profile = user;
-  renderSummary(user);
+  renderProfile(user);
   refreshUserChip();
 }
 
@@ -36,11 +41,65 @@ async function loadProfile() {
   try {
     const { user } = await api.get('/auth/me');
     rememberUser(user);
-    fillDetails(user);
   } catch (err) {
     toast(err.message || 'Unable to load your profile.', 'error');
   }
 }
+
+// ---------- Switching between view and edit ----------
+// Each section has a view (read-only), a form and the button that opens the form.
+const SECTIONS = {
+  details: { view: '#detailsView', form: '#detailsForm', button: '#editDetails', focus: '#name' },
+  password: { view: '#passwordView', form: '#passwordForm', button: '#editPassword', focus: '#currentPassword' },
+  delete: { view: null, form: '#deleteForm', button: '#showDelete', focus: '#deletePassword' },
+};
+
+function setEditing(name, editing) {
+  const s = SECTIONS[name];
+  if (s.view) $(s.view).classList.toggle('hidden', editing);
+  $(s.form).classList.toggle('hidden', !editing);
+  $(s.button).classList.toggle('hidden', editing);
+  $(s.button).setAttribute('aria-expanded', String(editing));
+  // The "Edit profile" button in the summary card opens the same form, so hide it while editing.
+  if (name === 'details') $('#summaryEdit').classList.toggle('hidden', editing);
+  if (editing) {
+    $(s.focus).focus();
+  } else {
+    $(s.form).reset();
+    $(s.button).focus();
+  }
+}
+
+function startEditingDetails() {
+  if (!profile) return;
+  $('#name').value = profile.name || '';
+  $('#email').value = profile.email || '';
+  $('#university').value = profile.university || '';
+  $('#emailPassword').value = '';
+  $('#emailPasswordField').classList.add('hidden');
+  setEditing('details', true);
+}
+
+$('#editDetails').addEventListener('click', startEditingDetails);
+$('#summaryEdit').addEventListener('click', () => {
+  startEditingDetails();
+  $('#detailsCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('#cancelDetails').addEventListener('click', () => setEditing('details', false));
+
+$('#editPassword').addEventListener('click', () => setEditing('password', true));
+$('#cancelPassword').addEventListener('click', () => setEditing('password', false));
+
+$('#showDelete').addEventListener('click', () => setEditing('delete', true));
+$('#cancelDelete').addEventListener('click', () => setEditing('delete', false));
+
+// Escape closes whichever form is open.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || document.querySelector('.app-confirm-overlay')) return;
+  for (const [name, s] of Object.entries(SECTIONS)) {
+    if (!$(s.form).classList.contains('hidden') && $(s.form).contains(document.activeElement)) setEditing(name, false);
+  }
+});
 
 // Show the "current password" box only when the email is being changed.
 $('#email').addEventListener('input', () => {
@@ -48,13 +107,7 @@ $('#email').addEventListener('input', () => {
   $('#emailPasswordField').classList.toggle('hidden', !changed);
 });
 
-$('#resetDetails').addEventListener('click', () => {
-  if (!profile) return;
-  fillDetails(profile);
-  toast('Your changes were undone.', 'info');
-});
-
-// ---------- Personal details ----------
+// ---------- Save personal details ----------
 $('#detailsForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!profile) return;
@@ -72,7 +125,8 @@ $('#detailsForm').addEventListener('submit', async (e) => {
     return toast('Please enter your current password to change your email.', 'warning');
   }
   if (name === profile.name && !emailChanged && university === (profile.university || '')) {
-    return toast('There are no changes to save.', 'info');
+    setEditing('details', false);
+    return toast('Nothing changed, so there was nothing to save.', 'info');
   }
 
   const button = $('#saveDetails');
@@ -83,7 +137,7 @@ $('#detailsForm').addEventListener('submit', async (e) => {
     if (emailChanged) body.currentPassword = $('#emailPassword').value;
     const { user } = await api.put('/auth/me', body);
     rememberUser(user);
-    fillDetails(user);
+    setEditing('details', false);
     toast('Your profile has been updated successfully!');
   } catch (err) {
     toast(err.message || 'Unable to update your profile. Please try again.', 'error');
@@ -115,18 +169,18 @@ $('#passwordForm').addEventListener('submit', async (e) => {
 
   const button = $('#savePassword');
   button.disabled = true;
-  button.textContent = 'Changing...';
+  button.textContent = 'Saving...';
   try {
     // The server returns a new login token, because older ones stop working after a password change.
     const { token, user } = await api.put('/auth/me/password', { currentPassword, newPassword });
     rememberUser(user, token);
-    $('#passwordForm').reset();
+    setEditing('password', false);
     toast('Your password has been changed. Other devices have been logged out.');
   } catch (err) {
     toast(err.message || 'Unable to change your password. Please try again.', 'error');
   } finally {
     button.disabled = false;
-    button.textContent = 'Change password';
+    button.textContent = 'Save new password';
   }
 });
 

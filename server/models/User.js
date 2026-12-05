@@ -55,7 +55,14 @@ userSchema.statics.findByResetToken = function (token) {
 userSchema.statics.RESET_TOKEN_MINUTES = RESET_TOKEN_MINUTES;
 
 userSchema.methods.toJSON = function () {
-  return { id: this._id, name: this.name, email: this.email, university: this.university, createdAt: this.createdAt };
+  return {
+    id: this._id,
+    name: this.name,
+    email: this.email,
+    university: this.university,
+    createdAt: this.createdAt,
+    passwordChangedAt: this.passwordChangedAt,
+  };
 };
 
 module.exports = mongoose.model('User', userSchema);

@@ -26,47 +26,88 @@
           <span class="pill" id="summarySince"></span>
         </div>
       </div>
+      <button class="btn edit-btn" type="button" id="summaryEdit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+        Edit profile
+      </button>
     </section>
 
     <section class="grid cols-2 profile-grid">
-      <form class="card" id="detailsForm" novalidate>
-        <div class="card-head"><h2>Personal details</h2></div>
-        <div class="field"><label for="name">Name</label><input id="name" name="name" maxlength="60" autocomplete="name" /></div>
-        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" /></div>
-        <div class="field"><label for="university">University <span class="muted">(optional)</span></label><input id="university" name="university" maxlength="100" /></div>
-        <div class="field hidden" id="emailPasswordField">
-          <label for="emailPassword">Current password</label>
-          <input id="emailPassword" type="password" autocomplete="current-password" />
-          <span class="small muted">Needed to confirm it's you when changing your email.</span>
+      <!-- Personal details: read-only view with an Edit button, form shown only while editing -->
+      <div class="card" id="detailsCard">
+        <div class="card-head">
+          <h2>Personal details</h2>
+          <button class="btn small secondary edit-btn" type="button" id="editDetails" aria-controls="detailsForm" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+            Edit
+          </button>
         </div>
-        <div class="row form-actions">
-          <button class="btn" type="submit" id="saveDetails">Save changes</button>
-          <button class="btn secondary" type="button" id="resetDetails">Undo changes</button>
-        </div>
-      </form>
 
-      <form class="card" id="passwordForm" novalidate>
-        <div class="card-head"><h2>Change password</h2></div>
-        <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" /></div>
-        <div class="field">
-          <label for="newPassword">New password</label>
-          <input id="newPassword" type="password" autocomplete="new-password" />
-          <span class="small muted">At least 8 characters, with letters and numbers.</span>
+        <dl class="info-list" id="detailsView">
+          <div><dt>Name</dt><dd id="viewName">–</dd></div>
+          <div><dt>Email</dt><dd id="viewEmail">–</dd></div>
+          <div><dt>University</dt><dd id="viewUniversity">–</dd></div>
+          <div><dt>Member since</dt><dd id="viewSince">–</dd></div>
+        </dl>
+
+        <form id="detailsForm" class="hidden" novalidate>
+          <div class="field"><label for="name">Name</label><input id="name" name="name" maxlength="60" autocomplete="name" /></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" /></div>
+          <div class="field"><label for="university">University <span class="muted">(optional)</span></label><input id="university" name="university" maxlength="100" /></div>
+          <div class="field hidden" id="emailPasswordField">
+            <label for="emailPassword">Current password</label>
+            <input id="emailPassword" type="password" autocomplete="current-password" />
+            <span class="small muted">Needed to confirm it's you when changing your email.</span>
+          </div>
+          <div class="row form-actions">
+            <button class="btn" type="submit" id="saveDetails">Save changes</button>
+            <button class="btn secondary" type="button" id="cancelDetails">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Password: summary with a Change button, form shown only while changing -->
+      <div class="card" id="passwordCard">
+        <div class="card-head">
+          <h2>Password &amp; security</h2>
+          <button class="btn small secondary edit-btn" type="button" id="editPassword" aria-controls="passwordForm" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            Change
+          </button>
         </div>
-        <div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" autocomplete="new-password" /></div>
-        <div class="row form-actions">
-          <button class="btn" type="submit" id="savePassword">Change password</button>
-        </div>
+
+        <dl class="info-list" id="passwordView">
+          <div><dt>Password</dt><dd class="password-dots" aria-label="Hidden">••••••••••</dd></div>
+          <div><dt>Last changed</dt><dd id="viewPasswordChanged">–</dd></div>
+        </dl>
+
+        <form id="passwordForm" class="hidden" novalidate>
+          <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" /></div>
+          <div class="field">
+            <label for="newPassword">New password</label>
+            <input id="newPassword" type="password" autocomplete="new-password" />
+            <span class="small muted">At least 8 characters, with letters and numbers.</span>
+          </div>
+          <div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" autocomplete="new-password" /></div>
+          <div class="row form-actions">
+            <button class="btn" type="submit" id="savePassword">Save new password</button>
+            <button class="btn secondary" type="button" id="cancelPassword">Cancel</button>
+          </div>
+        </form>
         <p class="small muted">Forgot your current password? <a href="#" id="forgotLink">Get a reset link by email</a></p>
-      </form>
+      </div>
     </section>
 
     <section class="card danger-zone" aria-labelledby="dangerTitle">
-      <div class="card-head"><h2 id="dangerTitle">Delete account</h2></div>
+      <div class="card-head">
+        <h2 id="dangerTitle">Delete account</h2>
+        <button class="btn small danger" type="button" id="showDelete" aria-controls="deleteForm" aria-expanded="false">Delete account</button>
+      </div>
       <p class="muted">This permanently deletes your account, mood check-ins, journal entries, tasks and chat history. This cannot be undone.</p>
-      <form id="deleteForm" class="row" novalidate>
+      <form id="deleteForm" class="row hidden" novalidate>
         <div class="field grow"><label for="deletePassword">Enter your password to confirm</label><input id="deletePassword" type="password" autocomplete="current-password" /></div>
         <button class="btn danger" type="submit" id="deleteAccount">Delete my account</button>
+        <button class="btn secondary" type="button" id="cancelDelete">Cancel</button>
       </form>
     </section>
   </main>

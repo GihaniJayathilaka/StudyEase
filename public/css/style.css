@@ -170,6 +170,24 @@ textarea { resize: vertical; min-height: 120px; }
 .profile-summary .muted { margin-bottom: 0.5rem; }
 .avatar { width: 72px; height: 72px; font-size: 1.6rem; font-family: var(--font-head); box-shadow: var(--shadow); }
 .profile-grid { margin-top: 1rem; align-items: start; }
+.profile-summary > .grow { flex: 1; min-width: 0; }
+.profile-summary .edit-btn { flex-shrink: 0; }
+.edit-btn svg { width: 16px; height: 16px; }
+/* Read-only details list */
+.info-list { margin: 0 0 0.75rem; display: grid; }
+.info-list > div {
+  display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 1rem; align-items: baseline;
+  padding: 0.75rem 0; border-bottom: 1px solid var(--line);
+}
+.info-list > div:last-child { border-bottom: 0; }
+.info-list dt { color: var(--muted); font-weight: 700; font-size: 0.9rem; }
+.info-list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.password-dots { letter-spacing: 0.15em; }
+@media (max-width: 560px) {
+  .profile-summary { flex-wrap: wrap; }
+  .profile-summary .edit-btn { width: 100%; }
+  .info-list > div { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+}
 .form-actions > * { flex: 0 0 auto; }
 .danger-zone { margin-top: 1rem; border-color: var(--danger-soft); }
 .danger-zone h2 { color: var(--danger); }
@@ -375,7 +393,9 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
 .link-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--primary); text-decoration: underline; cursor: pointer; }
 
 /* Login and register: illustration panel on the left, form on the right */
-.auth-split { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.auth-split { position: relative; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+/* "Home" button: top-right of the page (next to the logo on phones) */
+.home-btn { position: absolute; top: 1.25rem; right: 1.25rem; z-index: 2; gap: 0.4rem; box-shadow: var(--shadow); }
 .auth-side {
   position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 1.25rem;
   padding: 2rem clamp(1.5rem, 5vw, 5rem); background: var(--primary-soft);
