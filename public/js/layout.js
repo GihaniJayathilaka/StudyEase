@@ -1,6 +1,21 @@
 // Builds the sidebar, mobile menu and "Get help now" panel on every logged-in page.
 Session.require();
 
+// ---------- Automatic logout after 30 minutes without use ----------
+const IDLE_LIMIT_MS = 30 * 60 * 1000;   // log out after 30 minutes
+const IDLE_WARNING_MS = 60 * 1000;      // warn 1 minute before
+
+function logoutForInactivity() {
+  Session.clear();
+  window.location.replace('/login?expired=1');
+}
+
+// Opening a page after a long break (e.g. the laptop was closed): log out straight away.
+if (Session.token) {
+  if (!Session.lastActive) Session.touch(); // logged in before this feature existed
+  else if (Date.now() - Session.lastActive >= IDLE_LIMIT_MS) logoutForInactivity();
+}
+
 const ICON_PATHS = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   talk: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
@@ -192,3 +207,92 @@ async function checkReminders() {
 
 renderLayout();
 checkReminders();
+
+// ---------- Inactivity watcher ----------
+// Pages can say "the student is still using me" even without clicks,
+// e.g. while relaxation sounds are playing or a breathing exercise is running.
+const idleBusyChecks = [];
+function keepAwakeWhile(check) { idleBusyChecks.push(check); }
+
+const idle = { warning: null, countdownTimer: null, lastTouch: 0 };
+
+function recordActivity() {
+  if (idle.warning) return; // while the warning is open, only "Stay logged in" counts
+  const now = Date.now();
+  if (now - idle.lastTouch < 15000) return; // save at most every 15 seconds
+  idle.lastTouch = now;
+  Session.touch();
+}
+
+['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach((type) =>
+  document.addEventListener(type, recordActivity, { passive: true, capture: true }));
+document.addEventListener('scroll', recordActivity, { passive: true, capture: true });
+
+function closeIdleWarning() {
+  clearInterval(idle.countdownTimer);
+  idle.warning?.remove();
+  idle.warning = null;
+}
+
+function showIdleWarning() {
+  const overlay = document.createElement('div');
+  overlay.className = 'app-confirm-overlay active';
+  overlay.innerHTML = `
+    <div class="app-confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="idleTitle" aria-describedby="idleText">
+      <div class="app-confirm-icon neutral" aria-hidden="true">⏱</div>
+      <h3 id="idleTitle">Are you still there?</h3>
+      <p id="idleText">For your privacy, you'll be logged out in <strong id="idleCountdown">60</strong> seconds because StudyEase hasn't been used for a while.</p>
+      <div class="app-confirm-actions">
+        <button type="button" class="app-cancel-btn" id="idleLogout">Log out now</button>
+        <button type="button" class="app-confirm-btn neutral" id="idleStay">Stay logged in</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  idle.warning = overlay;
+
+  $('#idleStay', overlay).addEventListener('click', () => {
+    closeIdleWarning();
+    idle.lastTouch = Date.now();
+    Session.touch();
+    toast("Welcome back! You're still logged in.", 'info');
+  });
+  $('#idleLogout', overlay).addEventListener('click', logoutForInactivity);
+  $('#idleStay', overlay).focus();
+
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((IDLE_LIMIT_MS - (Date.now() - Session.lastActive)) / 1000));
+    const el = $('#idleCountdown', overlay);
+    if (el) el.textContent = String(left);
+  };
+  tick();
+  idle.countdownTimer = setInterval(tick, 1000);
+}
+
+function checkIdle() {
+  if (!Session.token) return window.location.replace('/login');
+
+  // Sounds playing, breathing exercise running, etc. count as being in use.
+  if (idleBusyChecks.some((check) => { try { return check(); } catch { return false; } })) {
+    if (idle.warning) closeIdleWarning();
+    idle.lastTouch = Date.now();
+    Session.touch();
+    return;
+  }
+
+  const idleFor = Date.now() - Session.lastActive;
+  if (idleFor >= IDLE_LIMIT_MS) return logoutForInactivity();
+  if (idleFor >= IDLE_LIMIT_MS - IDLE_WARNING_MS) {
+    if (!idle.warning) showIdleWarning();
+  } else if (idle.warning) {
+    closeIdleWarning(); // the student was active in another tab
+  }
+}
+
+setInterval(checkIdle, 5000);
+// Check straight away when the student comes back to the tab or wakes the laptop.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIdle(); });
+
+// Logging out (or being logged out) in one tab logs out every other open tab too.
+window.addEventListener('storage', (e) => {
+  if (e.key === TOKEN_KEY && !e.newValue) window.location.replace('/login');
+});

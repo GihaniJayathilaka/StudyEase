@@ -1,6 +1,7 @@
 // Shared helpers used by every page: API calls, login session, small UI utilities.
 const TOKEN_KEY = 'studyease_token';
 const USER_KEY = 'studyease_user';
+const ACTIVE_KEY = 'studyease_last_active'; // shared by all open tabs, for the 30-minute auto logout
 
 const Session = {
   get token() { return localStorage.getItem(TOKEN_KEY); },
@@ -10,11 +11,16 @@ const Session = {
   save(token, user) {
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
+    this.touch();
   },
   clear() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(ACTIVE_KEY);
   },
+  // Last time the student used StudyEase (in any tab), as a timestamp in ms; 0 if unknown.
+  get lastActive() { return Number(localStorage.getItem(ACTIVE_KEY)) || 0; },
+  touch() { localStorage.setItem(ACTIVE_KEY, String(Date.now())); },
   // Call at the top of every logged-in page.
   require() {
     if (!this.token) window.location.replace('/login');

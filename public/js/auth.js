@@ -11,6 +11,10 @@ if (mode === 'login') {
     toast('Your password has been reset. Please log in with your new password.');
     history.replaceState(null, '', location.pathname);
   }
+  if (params.get('expired') === '1') {
+    toast('You were logged out after 30 minutes without activity. Please log in again.', 'info');
+    history.replaceState(null, '', location.pathname);
+  }
   // Carry the email the student already typed over to the forgot password page.
   const forgotLink = $('a[href="/forgot-password"]');
   forgotLink?.addEventListener('click', (e) => {

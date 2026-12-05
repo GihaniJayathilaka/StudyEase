@@ -20,6 +20,8 @@ const PATTERNS = {
 let selected = new URLSearchParams(location.search).get('pattern');
 if (!PATTERNS[selected]) selected = 'box';
 let timer = null;
+// Don't log the student out for inactivity while they are doing an exercise.
+keepAwakeWhile(() => timer !== null);
 
 const circle = $('#circle');
 

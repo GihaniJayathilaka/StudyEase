@@ -2,6 +2,8 @@
 let audio = null;
 const playing = {};
 const volumes = {}; // remembers each slider position
+// Don't log the student out for inactivity while relaxation sounds are playing.
+keepAwakeWhile(() => Object.keys(playing).length > 0);
 
 const SOUNDS = {
   rain: { name: 'Rain', desc: 'Steady, soft rainfall. Good for relaxing and sleep.', build: buildRain },
