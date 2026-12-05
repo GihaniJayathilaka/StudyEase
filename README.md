@@ -1,5 +1,9 @@
 # StudyEase – AI-Based Mental Wellness and Self-Care Support System
 
+<p align="center">
+  <img src="public/images/hero-study.svg" alt="Illustration of a calm student studying at a desk" width="420" />
+</p>
+
 StudyEase is a web-based self-care platform that helps university students manage everyday stress. Students can track their mood, keep a private journal, talk to an AI companion, plan their studies, and receive personalized self-care and study recommendations based on how they feel and what is coming up.
 
 > **Important:** StudyEase is a self-care support tool. It does not diagnose or treat mental health conditions and is not a replacement for counsellors, doctors or emergency services. In Sri Lanka, the National Mental Health Helpline **1926** is free and available 24/7.
@@ -8,6 +12,8 @@ B.Sc. (Hons) in Information Systems – Final Year Project, Faculty of Managemen
 
 ## Features
 
+### Wellness and study tools
+
 | Feature | What it does |
 |---|---|
 | AI-Based Supportive Talk | Chat with "Ease", powered by Google Gemini, which replies with empathy and practical next steps |
@@ -15,7 +21,7 @@ B.Sc. (Hons) in Information Systems – Final Year Project, Faculty of Managemen
 | Daily Journal | Write, edit, search and delete entries; each entry is analysed for stress and study pressure |
 | Academic Stress Detection | Detects exam, assignment, deadline, workload and study-difficulty stress in check-ins, journal entries and chats |
 | Exam and Study Tips | Revision, time management, study habits, exam stress, sleep and support, plus a quick stress check |
-| Study Planner | Add exams, assignments and study tasks with due dates and priorities |
+| Study Planner | Add exams, assignments and study tasks with due dates and priorities; completed tasks are locked from editing |
 | Academic Reminders | Alerts for overdue tasks and tasks due within 3 days, with optional browser notifications |
 | Breathing Exercise | Guided box, 4-7-8 and calm breathing with an animated circle |
 | Relaxation Sounds | Rain, ocean waves, brown noise and a calm tone generated in the browser, with a sleep timer |
@@ -24,19 +30,38 @@ B.Sc. (Hons) in Information Systems – Final Year Project, Faculty of Managemen
 | Mood and Stress History | Charts of mood and stress over 7, 30 or 90 days, plus top stress topics |
 | Student Wellness Dashboard | Everything in one place: mood, stress, streak, reminders, recommendations and today's plan |
 
+### Account
+
+| Feature | What it does |
+|---|---|
+| Register and log in | Email and password accounts with form checks (empty fields, email format, password rules) |
+| My Profile | Shows your details read-only; **Edit** to change name, email or university (changing the email asks for your password) |
+| Change password | From the profile page; other devices are logged out automatically |
+| Forgot password | Emails a one-time reset link that expires after 30 minutes |
+| Delete account | Permanently deletes the account and all its check-ins, journal entries, tasks, chats and plans (password + confirmation required) |
+
+### Interface
+
+- **Home page** with illustrations, a "how it works" section and short YouTube videos on breathing, exam stress, the Pomodoro technique and managing stress at university. Videos load from YouTube (privacy-enhanced mode) only when play is pressed.
+- **Illustrated pages:** every page has a header illustration; login, register and password pages have an illustrated side panel.
+- **Light and dark theme:** follows the device setting by default; the 🌙 / ☀️ button switches it and the choice is remembered.
+- **Consistent alerts:** success, warning and error messages appear as cards in the top-right corner, and delete or clear actions ask for confirmation in a styled dialog.
+- **Responsive layout:** uses the full screen width on laptops; on phones the sidebar opens from the ☰ menu button.
+
 ## System architecture
 
 ```mermaid
 flowchart TD
     S[Student] --> UI[Web Interface<br/>HTML, CSS, JavaScript]
     UI -->|REST API + JWT| API[Application Layer<br/>Node.js + Express]
-    API --> AUTH[User Management<br/>bcrypt, JWT]
+    API --> AUTH[User Management<br/>bcrypt, JWT, password reset]
     API --> SAFE[Safety Layer<br/>crisis detection + helplines]
     API --> AN[Text Analysis<br/>Gemini, rule-based fallback]
     API --> REC[Recommendation Engine<br/>rule-based scoring]
-    API --> DB[(MongoDB<br/>users, moods, journals,<br/>tasks, chats, stress logs)]
+    API --> DB[(MongoDB<br/>users, moods, journals,<br/>tasks, chats, stress logs, plans)]
     AN --> AI[Google Gemini API]
     API -->|supportive replies,<br/>daily plan| AI
+    AUTH -->|reset link| MAIL[Email via SMTP<br/>nodemailer]
 ```
 
 How a chat message is handled:
@@ -44,38 +69,60 @@ How a chat message is handled:
 1. The **safety layer** checks the message for signs of self-harm or suicide risk. If found, the system shows a fixed, reviewed response with Sri Lankan helplines and does not use AI-generated text.
 2. The **rule-based analyzer** measures stress, sentiment and academic stress topics and saves a stress record.
 3. **Gemini** generates a short supportive reply, using recent conversation and the student's latest mood and deadlines.
-4. If Gemini is unavailable (no key, quota reached, or no internet), a **fallback reply** is chosen to match the message, so the system keeps working.
-5. The **recommendation engine** adds two suggested activities below the reply.
+4. If Gemini is busy (503) or rate limited (429), the request is **retried** and then tried on a **backup model** (`GEMINI_FALLBACK_MODELS`).
+5. If Gemini is still unavailable (no key, quota reached, or no internet), a **fallback reply** is chosen to match the message, so the system keeps working.
+6. The **recommendation engine** adds two suggested activities below the reply.
+
+How "Forgot password" works:
+
+1. The student enters their email. The reply is always the same, so the page can't be used to find out which emails are registered.
+2. If the account exists, a random one-time token is created. Only its SHA-256 hash is stored, with a 30-minute expiry.
+3. A reset link is emailed through SMTP. Without SMTP settings (local development only) the link is printed in the server console.
+4. The student chooses a new password. The token is deleted, and any logins from before the reset stop working.
 
 ## Technologies
 
 - **Frontend:** HTML5, CSS3, vanilla JavaScript, Chart.js, Web Audio API
 - **Backend:** Node.js 18+, Express 5
 - **Database:** MongoDB with Mongoose
-- **AI:** Google Gemini API (`@google/genai`), with a rule-based fallback
-- **Security:** bcrypt password hashing, JWT authentication, AES-256-GCM encryption of journal entries, notes and chats, Helmet security headers, rate limiting
+- **AI:** Google Gemini API (`@google/genai`), with retries, a backup model and a rule-based fallback
+- **Email:** nodemailer over SMTP (for example Gmail with an App Password)
+- **Security:** bcrypt password hashing, JWT authentication (invalidated after password changes), AES-256-GCM encryption of journal entries, notes and chats, Helmet security headers with a Content Security Policy, rate limiting
+- **Hosting:** Vercel (static frontend + serverless API)
 - **Testing:** Node.js built-in test runner
 
 ## Project structure
 
 ```
 studyease/
+├── api/index.js              Vercel serverless entry point (connects to MongoDB, runs the Express app)
 ├── server/
 │   ├── app.js                Express app, security middleware, routes
-│   ├── server.js             Entry point: connects to MongoDB and starts the server
+│   ├── server.js             Local entry point: connects to MongoDB and starts the server
 │   ├── config/db.js
-│   ├── middleware/           auth.js (JWT), error.js
+│   ├── middleware/           auth.js (JWT + password-change check), error.js
 │   ├── models/               User, Mood, Journal, Task, ChatMessage, StressLog, DailyPlan
-│   ├── routes/               auth, moods, journals, tasks, ai, dashboard
+│   ├── routes/               auth (incl. profile and password reset), moods, journals, tasks, ai, dashboard
 │   ├── services/
-│   │   ├── gemini.js         Gemini API: supportive replies, text analysis, daily plan
+│   │   ├── gemini.js         Gemini API: supportive replies, text analysis, daily plan, retries and backup model
 │   │   ├── analyzer.js       Rule-based stress and academic stress detection
 │   │   ├── recommender.js    Recommendation engine and fallback daily plan
 │   │   ├── safety.js         Crisis detection and helplines
-│   │   └── context.js        Builds a summary of the student's recent state
+│   │   ├── context.js        Builds a summary of the student's recent state
+│   │   └── mailer.js         Password reset emails (SMTP)
 │   └── utils/                crypto.js (encryption), dates.js
-├── public/                   Frontend pages, css/style.css, js/
+├── public/
+│   ├── *.html                Pages: home, login, register, forgot/reset password, dashboard, talk,
+│   │                         mood, journal, history, planner, tips, breathing, sounds, profile
+│   ├── css/style.css         All styles, including the light and dark themes
+│   ├── js/
+│   │   ├── api.js            API calls, login session, alerts (toast) and confirmation dialog
+│   │   ├── layout.js         Sidebar, page header banners and the "Get help now" panel
+│   │   ├── theme.js          Light / dark theme and the toggle button
+│   │   └── ...               One script per page
+│   └── images/               SVG illustrations
 ├── tests/services.test.js    Unit tests
+├── vercel.json               Vercel build and page routes
 ├── .env.example
 └── package.json
 ```
@@ -87,6 +134,7 @@ studyease/
 - [Node.js](https://nodejs.org) 18 or newer
 - A MongoDB database: a free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster, or MongoDB installed locally
 - A free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) (optional; without it the app uses built-in responses)
+- An email account for sending password reset links (optional while developing)
 
 ### 2. Install
 
@@ -104,15 +152,31 @@ Copy `.env.example` to `.env` and fill in the values:
 cp .env.example .env      # Windows: copy .env.example .env
 ```
 
-Generate the two secrets with:
+| Variable | Required | Description |
+|---|---|---|
+| `MONGODB_URI` | Yes | MongoDB connection string |
+| `JWT_SECRET` | Yes | Long random string used to sign logins |
+| `ENCRYPTION_KEY` | Yes | 64 hex characters used to encrypt journals, notes and chats |
+| `JWT_EXPIRES_IN` | No | How long a login lasts (default `7d`) |
+| `PORT` | No | Local port (default `5000`) |
+| `APP_TIMEZONE` | No | Time zone for "today" in daily plans and streaks (default `Asia/Colombo`) |
+| `GEMINI_API_KEY` | No | Gemini API key; leave empty to use built-in responses |
+| `GEMINI_MODEL` | No | Main Gemini model (default `gemini-flash-latest`) |
+| `GEMINI_FALLBACK_MODELS` | No | Backup model(s) when the main one is busy (default `gemini-flash-lite-latest`, `none` to disable) |
+| `APP_URL` | For password reset | Public address of the app, used in reset links (e.g. `https://your-site.vercel.app`) |
+| `SMTP_HOST`, `SMTP_PORT` | For password reset | Email server, e.g. `smtp.gmail.com` and `587` |
+| `SMTP_USER`, `SMTP_PASS` | For password reset | Email address and password (for Gmail, a 16-character [App Password](https://myaccount.google.com/apppasswords); 2-Step Verification must be on) |
+| `MAIL_FROM` | No | Sender shown in emails, e.g. `"StudyEase <you@gmail.com>"` |
+
+Generate `JWT_SECRET` and `ENCRYPTION_KEY` with (run it twice):
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Run it twice: once for `JWT_SECRET`, once for `ENCRYPTION_KEY`.
-
 > Keep `ENCRYPTION_KEY` safe. If it changes, existing journal entries can no longer be decrypted.
+>
+> Never commit `.env` to GitHub. It is already listed in `.gitignore`.
 
 ### 4. Run
 
@@ -124,6 +188,8 @@ npm start
 
 Open http://localhost:5000 and create an account.
 
+Without SMTP settings, "Forgot password" prints the reset link in the server console so you can test it locally.
+
 ### 5. Test
 
 ```bash
@@ -132,41 +198,59 @@ npm test
 
 ## API overview
 
-All routes except register and login need the header `Authorization: Bearer <token>`.
+Routes marked 🔒 need the header `Authorization: Bearer <token>`.
 
 | Method | Route | Purpose |
 |---|---|---|
 | POST | `/api/auth/register`, `/api/auth/login` | Create account / log in |
-| GET | `/api/auth/me` | Current user |
-| GET, POST | `/api/moods` | List / record mood check-ins |
-| DELETE | `/api/moods/:id` | Delete a check-in |
-| GET | `/api/moods/history?days=30` | Daily mood and stress for charts |
-| GET, POST | `/api/journals` | List (with `?q=` search) / create entries |
-| GET, PUT, DELETE | `/api/journals/:id` | Read / edit / delete an entry |
-| GET, POST | `/api/tasks` | List / add study tasks |
-| PUT, DELETE | `/api/tasks/:id` | Update / delete a task |
-| GET | `/api/tasks/reminders` | Overdue and due-soon tasks |
-| GET, POST, DELETE | `/api/ai/chat` | Chat history / send message / clear |
-| GET | `/api/ai/recommendations` | Personalized recommendations |
-| GET | `/api/ai/plan` | Today's wellness plan (`?refresh=1` to regenerate) |
-| POST | `/api/ai/analyze` | Academic stress detection on any text |
-| GET | `/api/dashboard` | Dashboard summary |
+| POST | `/api/auth/forgot-password` | Email a password reset link |
+| POST | `/api/auth/reset-password` | Set a new password with the emailed token |
+| GET, PUT 🔒 | `/api/auth/me` | Current user / update name, email, university |
+| PUT 🔒 | `/api/auth/me/password` | Change password (returns a new token) |
+| DELETE 🔒 | `/api/auth/me` | Delete the account and all its data (needs the password) |
+| GET, POST 🔒 | `/api/moods` | List / record mood check-ins |
+| DELETE 🔒 | `/api/moods/:id` | Delete a check-in |
+| GET 🔒 | `/api/moods/history?days=30` | Daily mood and stress for charts |
+| GET, POST 🔒 | `/api/journals` | List (with `?q=` search) / create entries |
+| GET, PUT, DELETE 🔒 | `/api/journals/:id` | Read / edit / delete an entry |
+| GET, POST 🔒 | `/api/tasks` | List / add study tasks |
+| PUT, DELETE 🔒 | `/api/tasks/:id` | Update / delete a task |
+| GET 🔒 | `/api/tasks/reminders` | Overdue and due-soon tasks |
+| GET, POST, DELETE 🔒 | `/api/ai/chat` | Chat history / send message / clear |
+| GET 🔒 | `/api/ai/recommendations` | Personalized recommendations |
+| GET 🔒 | `/api/ai/plan` | Today's wellness plan (`?refresh=1` to regenerate) |
+| POST 🔒 | `/api/ai/analyze` | Academic stress detection on any text |
+| GET 🔒 | `/api/dashboard` | Dashboard summary |
+| GET | `/api/health` | Health check |
+
+Rate limits: 500 requests per 15 minutes on the API, 30 per 15 minutes on `/api/auth` routes to slow down password guessing, and 15 chat messages per minute.
 
 ## Privacy, safety and ethics
 
 - Journal entries, mood notes and chat messages are encrypted (AES-256-GCM) before they are stored. Passwords are hashed with bcrypt.
 - Each student can only access their own data. Every query is filtered by the logged-in user.
+- Changing or resetting a password logs out every other device. Deleted accounts can no longer be used, even with an old login.
+- Password reset links are single-use, expire after 30 minutes and are stored only as a hash. Reset links are never written to production logs.
 - Only a short summary (first name, mood scores, stress topics, task titles) is sent to the AI for the daily plan.
 - Crisis detection runs before any AI call and does not depend on the AI being available.
 - The AI is instructed never to diagnose, never give medical advice, and to point to professional help.
-- Students can delete any check-in, journal entry, task or their whole chat history.
+- Students can delete any check-in, journal entry, task, their whole chat history, or their entire account.
+- YouTube videos on the home page use the privacy-enhanced player and only load after the student presses play.
 
-## Deployment
+## Deployment (Vercel)
 
-The app can be deployed as a single Node.js service on [Render](https://render.com) or [Railway](https://railway.app): connect the GitHub repository, set the build command to `npm install`, the start command to `npm start`, and add the same environment variables as in `.env`.
+The project is set up for [Vercel](https://vercel.com): `vercel.json` serves the `public/` pages as static files and runs the API from `api/index.js` as a serverless function.
+
+1. Import the GitHub repository into Vercel.
+2. In **Settings → Environment Variables**, add the same variables as in `.env`. Set `APP_URL` to your Vercel address (not `localhost`), and add the `SMTP_…` variables so password reset emails are sent.
+3. In MongoDB Atlas, allow connections from Vercel (**Network Access**, e.g. `0.0.0.0/0`).
+4. Deploy. New pages need a route in `vercel.json`.
+
+The app can also run as a single Node.js service (for example on Render or Railway) with `npm install` and `npm start`.
 
 ## Limitations and future work
 
 - Rule-based analysis works best with English text. Sinhala and Tamil support would improve accessibility.
 - Reminders appear when the app is open; push notifications would need a service worker.
+- Password reset needs a working email account; there is no SMS option yet.
 - The system has not been clinically validated and should only be used for everyday self-care.
