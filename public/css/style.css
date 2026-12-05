@@ -402,7 +402,8 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
 .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0 2.5rem; }
 .feature h3 { margin-top: 0.6rem; }
 /* Home page: hero illustration, steps and videos */
-.public-nav .row { flex-wrap: nowrap; gap: 0.4rem; }
+.public-nav .row { flex-wrap: nowrap; gap: 0.4rem; align-items: center; }
+.public-nav .brand { padding-bottom: 0; }
 .public-nav .row > * { flex: none; }
 .feature-grid > .card, .steps > .card, .video-grid > .card { margin-top: 0; }
 .hero-tiles { display: flex; gap: 0.9rem; margin: 0 0 1.5rem; }
@@ -468,6 +469,9 @@ input[type='range'] { padding: 0; accent-color: var(--primary); }
 @media (max-width: 480px) {
   .public-nav .brand { font-size: 1.15rem; padding-bottom: 0; }
   .public-nav .btn { padding: 0.5rem 0.85rem; font-size: 0.875rem; }
+  .public-nav .row { gap: 0.25rem; }
+  .public-nav .theme-toggle { width: 34px; height: 34px; }
+  .public-nav .btn.ghost { padding-inline: 0.55rem; }
   .hero-tiles { gap: 0.6rem; }
 }
 @media (max-width: 760px) {
