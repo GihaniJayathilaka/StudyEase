@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-labelledby="t">
+  <title id="t">A stack of books, a cup of tea and a desk lamp</title>
+  <rect width="160" height="120" rx="18" fill="#f7e6da"/>
+  <rect x="16" y="96" width="128" height="8" rx="4" fill="#c9774a"/>
+  <!-- lamp -->
+  <rect x="26" y="88" width="26" height="8" rx="4" fill="#2f6f6a"/>
+  <path d="M38 88l10-34" stroke="#2f6f6a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M48 54l14 8" stroke="#2f6f6a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M54 52l20 12-6 8-22-8z" fill="#2f6f6a"/>
+  <path d="M64 76l-14 20h34z" fill="#f3c58f" opacity="0.45"/>
+  <!-- books -->
+  <rect x="80" y="84" width="54" height="12" rx="3" fill="#6c63b5"/>
+  <rect x="84" y="72" width="46" height="12" rx="3" fill="#3d8a55"/>
+  <rect x="78" y="60" width="52" height="12" rx="3" fill="#e08a7c"/>
+  <rect x="86" y="64" width="30" height="3" rx="1.5" fill="#ffffff" opacity="0.7"/>
+  <!-- tea on books -->
+  <rect x="96" y="40" width="20" height="20" rx="5" fill="#ffffff" stroke="#d8c7b8" stroke-width="2"/>
+  <path d="M116 45a5 5 0 0 1 0 10" fill="none" stroke="#d8c7b8" stroke-width="2.5"/>
+  <path d="M102 34c-3-4 3-6 0-10M110 34c-3-4 3-6 0-10" fill="none" stroke="#c9774a" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+</svg>

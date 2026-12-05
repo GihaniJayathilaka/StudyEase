@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-labelledby="t">
+  <title id="t">A student sitting calmly and breathing slowly</title>
+  <rect width="160" height="120" rx="18" fill="#e9e7f7"/>
+  <circle cx="80" cy="56" r="34" fill="#ffffff" opacity="0.7"/>
+  <ellipse cx="80" cy="102" rx="44" ry="8" fill="#cfc9f1"/>
+  <!-- crossed legs -->
+  <ellipse cx="80" cy="95" rx="32" ry="9" fill="#574fa0"/>
+  <!-- body -->
+  <path d="M62 94c0-22 8-34 18-34s18 12 18 34z" fill="#6c63b5"/>
+  <!-- arms resting on knees -->
+  <path d="M66 70c-8 8-14 16-16 23" fill="none" stroke="#e0a983" stroke-width="5" stroke-linecap="round"/>
+  <path d="M94 70c8 8 14 16 16 23" fill="none" stroke="#e0a983" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="49" cy="94" r="4" fill="#e0a983"/>
+  <circle cx="111" cy="94" r="4" fill="#e0a983"/>
+  <!-- head -->
+  <rect x="76" y="52" width="8" height="9" rx="3" fill="#d99a72"/>
+  <circle cx="80" cy="44" r="12" fill="#e0a983"/>
+  <path d="M68 44c-1-11 7-18 15-16 7 1 10 7 9 13-4-5-9-7-14-6-4 1-8 5-10 9z" fill="#2b2f3a"/>
+  <path d="M74 46q2 2 4 0M82 46q2 2 4 0" fill="none" stroke="#2b2f3a" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M77 51q3 2 6 0" fill="none" stroke="#2b2f3a" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- breath waves -->
+  <path d="M28 40q6-6 12 0t12 0" fill="none" stroke="#a69ee8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M108 30q6-6 12 0t12 0" fill="none" stroke="#a69ee8" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="126" cy="54" r="3" fill="#a69ee8"/>
+  <circle cx="34" cy="62" r="2.5" fill="#a69ee8"/>
+</svg>
